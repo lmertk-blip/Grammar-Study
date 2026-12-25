@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GrammarSpot">
+  <title>GrammarSpot — Interactive Classroom Grammar Practice</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & WARM NOTEBOOK THEME (100% SELF-CONTAINED FOR iOS)
+       ===================================================================== */
+    :root {
+      --bg-cream: #FFFBF5;
+      --dot-color: #E7DEC8;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF8EE;
+      --border: #E8DFD1;
+      --border-strong: #D5C8B4;
+      --shadow-tactile: 0 4px 0 #E8DFD1;
+      --shadow-lift: 0 10px 26px rgba(30, 41, 59, 0.08);
+      --ink: #1E293B;
+      --muted: #64748B;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --primary-shadow: #3730A3;
+
+      /* Highlighter marker palette: Topic (Amber), Subject (Coral), Signal (Teal), Cue (Indigo) */
+      --hl-topic-bg: #FEF3C7;
+      --hl-topic-ink: #92400E;
+      --hl-topic-line: #F59E0B;
+
+      --hl-subject-bg: #FFE4E1;
+      --hl-subject-ink: #9F1239;
+      --hl-subject-line: #F97066;
+
+      --hl-signal-bg: #CCFBF1;
+      --hl-signal-ink: #115E59;
+      --hl-signal-line: #0D9488;
+
+      --hl-cue-bg: #E0E7FF;
+      --hl-cue-ink: #3730A3;
+      --hl-cue-line: #4F46E5;
+
+      /* Feedback colors */
+      --ok: #10B981;
+      --ok-dark: #047857;
+      --ok-bg: #ECFDF5;
+      --ok-border: #6EE7B7;
+
+      --bad: #E11D48;
+      --bad-dark: #BE123C;
+      --bad-bg: #FFF1F2;
+      --bad-border: #FDA4AF;
+
+      --amber: #F59E0B;
+      --amber-bg: #FFFBEB;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font-head: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Quicksand', system-ui, -apple-system, sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-head);
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button, .hl, .act-pill, .filter-tab, .act-tab, .rules-chip-btn, .chart-tab {
+      touch-action: manipulation;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form controls */
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.45);
+      outline-offset: 2px;
+    }
+
+    /* Confetti overlay canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* =====================================================================
+       APP SHELL & HEADER
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 251, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 600;
+      box-shadow: 0 3px 0 #3730A3;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+    }
+
+    .logo-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .logo-title span { color: var(--primary); }
+
+    .logo-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .stat-pill .star-ico { color: #F59E0B; }
+
+    /* Tactile Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(2px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--primary-shadow);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { box-shadow: 0 1px 0 var(--primary-shadow); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+    .btn-secondary:active { box-shadow: 0 1px 0 var(--border); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-ghost:hover { color: var(--bad); background: var(--bad-bg); }
+
+    .btn-danger {
+      background: var(--bad);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--bad-dark);
+    }
+    .btn-danger:hover { background: var(--bad-dark); }
+    .btn-danger:active { box-shadow: 0 1px 0 var(--bad-dark); }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--ok-dark);
+    }
+    .btn-ok:hover { background: var(--ok-dark); }
+    .btn-ok:active { box-shadow: 0 1px 0 var(--ok-dark); }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 13px;
+    }
+
+    /* Main container with iOS safe-area insets */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px max(18px, env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+
+    /* Static iOS Quick Look / Blocked-JS Notice */
+    .ios-notice-card {
+      max-width: 560px;
+      margin: 32px auto;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      padding: 24px;
+      text-align: center;
+    }
+    .ios-notice-card h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .ios-notice-card p {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .ios-notice-tip {
+      background: #FFFBEB;
+      border: 1.5px solid #FCD34D;
+      color: #92400E;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    /* =====================================================================
+       HOME / TOPIC HUB
+       ===================================================================== */
+    .hero-strip {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy {
+      max-width: 560px;
+    }
+    .hero-copy h1 {
+      font-size: clamp(24px, 3.2vw, 32px);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .hero-copy p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .method-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .step-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .step-arrow {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-tab {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      min-height: 40px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .filter-tab:hover { border-color: var(--border-strong); color: var(--ink); }
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--primary-shadow);
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift), var(--shadow-tactile);
+    }
+    .topic-stripe { height: 7px; width: 100%; }
+    .topic-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .topic-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topic-icon-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .topic-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .topic-title {
+      font-size: 18px;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .topic-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rules-chip-btn {
+      background: var(--hl-topic-bg);
+      color: var(--hl-topic-ink);
+      border: 1.5px solid var(--hl-topic-line);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      min-height: 34px;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .rules-chip-btn:hover { filter: brightness(0.96); }
+
+    .topic-act-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .act-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: all 0.12s ease;
+    }
+    .act-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .act-pill.done {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-dark);
+    }
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .mode-dot.guided { background: var(--amber); }
+    .mode-dot.solo { background: var(--primary); }
+
+    .topic-progress {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 9px;
+      background: #EFE7D9;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ok), #34D399);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+    .progress-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       ACTIVITY VIEW
+       ===================================================================== */
+    .activity-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .act-switcher {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .act-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .act-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--primary-shadow);
+    }
+    .act-tab.completed:not(.active) {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-dark);
+    }
+
+    .instruction-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .instruction-meta {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .instruction-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .instruction-title-row h2 { font-size: 21px; }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .mode-badge.guided {
+      background: var(--hl-topic-bg);
+      color: var(--hl-topic-ink);
+      border: 1.5px solid var(--hl-topic-line);
+    }
+    .mode-badge.solo {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid #C7D2FE;
+    }
+    .instruction-text {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .clue-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 5px;
+      border-bottom: 2.5px solid transparent;
+    }
+
+    /* Clickable Marker Highlights */
+    .hl {
+      display: inline;
+      border: none;
+      border-radius: 7px;
+      padding: 2px 6px;
+      margin: 0 1px;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 800;
+      line-height: 1.3;
+      border-bottom: 2.5px solid transparent;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .hl:hover { filter: brightness(0.95); }
+    .hl-topic { background: var(--hl-topic-bg); color: var(--hl-topic-ink); border-bottom-color: var(--hl-topic-line); }
+    .hl-subject { background: var(--hl-subject-bg); color: var(--hl-subject-ink); border-bottom-color: var(--hl-subject-line); }
+    .hl-signal { background: var(--hl-signal-bg); color: var(--hl-signal-ink); border-bottom-color: var(--hl-signal-line); }
+    .hl-cue { background: var(--hl-cue-bg); color: var(--hl-cue-ink); border-bottom-color: var(--hl-cue-line); }
+
+    /* Sentence Cards */
+    .sentences-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .sentence-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 var(--border);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .sentence-card.is-correct {
+      border-color: var(--ok-border);
+      background: #F6FEF9;
+    }
+    .sentence-card.is-wrong {
+      border-color: var(--bad-border);
+      background: #FFF9FA;
+    }
+    .sentence-card.needs-attention {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    .q-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .sentence-card.is-correct .q-num { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .sentence-card.is-wrong .q-num { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+    .q-body { flex: 1; min-width: 0; }
+    .q-line {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 2;
+      color: var(--ink);
+    }
+
+    /* Inline Blanks (16px minimum prevents iOS Safari auto-zoom) */
+    .blank-select,
+    .blank-input {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin: 2px 3px;
+      vertical-align: baseline;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .blank-input { width: 172px; max-width: 100%; }
+    .blank-select:focus,
+    .blank-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+      outline: none;
+    }
+    .blank-select.correct,
+    .blank-input.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok-dark);
+    }
+    .blank-select.wrong,
+    .blank-input.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: var(--bad-dark);
+    }
+
+    .verb-prompt {
+      display: inline-block;
+      margin: 0 5px 0 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #F1F5F9;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      vertical-align: baseline;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      color: var(--ok-dark);
+      border: 1.5px solid var(--ok-border);
+    }
+    .feedback-box.bad {
+      background: var(--bad-bg);
+      color: var(--bad-dark);
+      border: 1.5px solid var(--bad-border);
+    }
+    .feedback-answer-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .correct-ans-pill {
+      background: #FFFFFF;
+      color: var(--ok-dark);
+      border: 1.5px solid var(--ok-border);
+      border-radius: var(--radius-pill);
+      padding: 1px 9px;
+      font-weight: 800;
+    }
+    .feedback-exp {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .chart-link-btn {
+      background: #FFFFFF;
+      color: var(--hl-topic-ink);
+      border: 1.5px solid var(--hl-topic-line);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .chart-link-btn:hover { background: var(--hl-topic-bg); }
+
+    .unanswered-warning {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #FFFBEB;
+      border: 1.5px solid #FCD34D;
+      color: #92400E;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .submit-bar {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .submit-status {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    @keyframes spotlightGlow {
+      0% { background: #FEF08A; }
+      100% { background: #FFFBEB; }
+    }
+    .rule-table tr.spotlight {
+      background: #FFFBEB;
+      outline: 2.5px solid #F59E0B;
+      outline-offset: -2px;
+      animation: spotlightGlow 1.1s ease-out;
+    }
+
+    /* Results Banner */
+    .results-banner {
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-tactile);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .results-banner.perfect { border-color: var(--ok-border); background: #F0FDF4; }
+    .results-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .score-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--primary-soft);
+      border: 3px solid var(--primary);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .results-banner.perfect .score-ring {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok-dark);
+    }
+    .results-stars { font-size: 20px; letter-spacing: 2px; margin-bottom: 2px; }
+    .results-msg { font-size: 18px; font-weight: 600; font-family: var(--font-head); }
+    .results-sub { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+    .results-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* =====================================================================
+       QUICK-HINT TOOLTIP POPOVER
+       ===================================================================== */
+    .tooltip-popover {
+      position: fixed;
+      z-index: 120;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 4px 0 var(--border);
+      padding: 14px 15px 15px;
+      animation: popIn 0.14s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tooltip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tooltip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .tooltip-badge.topic { background: var(--hl-topic-bg); color: var(--hl-topic-ink); }
+    .tooltip-badge.subject { background: var(--hl-subject-bg); color: var(--hl-subject-ink); }
+    .tooltip-badge.signal { background: var(--hl-signal-bg); color: var(--hl-signal-ink); }
+    .tooltip-badge.cue { background: var(--hl-cue-bg); color: var(--hl-cue-ink); }
+
+    .tooltip-close {
+      background: #F1F5F9;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .tooltip-close:hover { background: #E2E8F0; color: var(--ink); }
+
+    .tooltip-word {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .tooltip-tip {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .tooltip-cta {
+      width: 100%;
+    }
+
+    @media (max-width: 639px) {
+      .tooltip-popover {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        width: auto;
+        border-radius: 22px;
+        padding: 16px 18px 18px;
+      }
+      .q-line { font-size: 16px; }
+      .blank-input { width: 148px; }
+    }
+      .q-line { font-size: 16px; }
+      .blank-input { width: 138px; }
+    }
+
+    /* =====================================================================
+       MODALS (RULE CHART, TEACHER EDITOR, CONFIRM)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-strong);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-panel.narrow { max-width: 440px; }
+
+    .modal-header {
+      background: var(--surface);
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-header h3 { font-size: 20px; }
+
+    .modal-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Rule chart tabs */
+    .chart-topic-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .chart-tab {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chart-tab.active {
+      background: var(--hl-topic-bg);
+      border-color: var(--hl-topic-line);
+      color: var(--hl-topic-ink);
+    }
+
+    .rule-table-wrap {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 14px;
+    }
+    .rule-table th {
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--surface-soft);
+      border-bottom: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .rule-table td {
+      padding: 12px 14px;
+      border-bottom: 1.5px solid #F1ECE3;
+      vertical-align: top;
+      font-weight: 600;
+    }
+    .rule-table tr:last-child td { border-bottom: none; }
+    .rule-table tr.spotlight {
+      background: #FFFBEB;
+      outline: 2.5px solid #F59E0B;
+      outline-offset: -2px;
+    }
+    .spotlight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #F59E0B;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .rule-pattern {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 7px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    /* Teacher Editor Forms */
+    .editor-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .editor-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+
+    .clue-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1.6fr 1.2fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 760px) {
+      .clue-row { grid-template-columns: 1fr; }
+    }
+
+    .preview-box {
+      background: var(--surface-soft);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+
+    .custom-list-item {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 800;
+      z-index: 400;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      animation: popIn 0.16s ease-out;
+    }
+    .toast.ok { background: var(--ok-dark); }
+    .toast.bad { background: var(--bad-dark); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="logo-btn" id="logo-home-btn" aria-label="Go to GrammarSpot Home">
+        <span class="logo-mark">G</span>
+        <span class="logo-text">
+          <span class="logo-title">Grammar<span>Spot</span></span>
+          <span class="logo-sub">Teen Grammar Practice • A2–B1</span>
+        </span>
+      </button>
+
+      <div class="header-actions">
+        <div class="stat-pill" title="Completed activities">
+          <span>✅</span>
+          <span id="stat-activities">0 / 24</span>
+        </div>
+        <div class="stat-pill" title="Total stars earned">
+          <span class="star-ico">★</span>
+          <span id="stat-stars">0 Stars</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="open-editor-btn">
+          <span>✏️</span> Teacher Editor
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="reset-progress-btn" title="Reset saved browser progress">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic View Container (Static iOS Quick Look Notice replaced on JS init) -->
+  <main class="container" id="app-root">
+    <div class="ios-notice-card">
+      <h2>Loading GrammarSpot...</h2>
+      <p>If this screen does not load right away, you may have opened this <strong>.html</strong> file directly inside an iPhone preview (such as WhatsApp, Files, AirDrop, or Mail).</p>
+      <div class="ios-notice-tip">
+        <strong>iPhone / iPad Tip:</strong> Apple's Quick Look file preview blocks JavaScript so interactive activities can't run. Please open the hosted web link directly in <strong>Safari</strong> instead!
+      </div>
+    </div>
+  </main>
+
+  <!-- Quick-Hint Tooltip Popover -->
+  <div id="tooltip-layer"></div>
+
+  <!-- Modals Layer -->
+  <div id="modal-layer"></div>
+
+  <!-- Toast Layer -->
+  <div id="toast-layer"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =====================================================================
+       STORAGE KEYS & SAFE iOS-BULLETPROOF HELPERS
+       ===================================================================== */
+    const PROGRESS_KEY = 'grammarspot_progress_v1';
+    const CUSTOM_KEY = 'grammarspot_custom_v1';
+    const memoryStorage = {};
+
+    function safeGetItem(key) {
+      try {
+        if (window.localStorage) {
+          const v = window.localStorage.getItem(key);
+          if (v !== null) return v;
+        }
+      } catch (e) {
+        /* Safari Private Mode / file:// fallback */
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+    }
+
+    function safeSetItem(key, val) {
+      memoryStorage[key] = String(val);
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, String(val));
+        }
+      } catch (e) {
+        /* Silently use in-memory fallback */
+      }
+    }
+
+    function safeRemoveItem(key) {
+      delete memoryStorage[key];
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (e) {
+        /* Silently use in-memory fallback */
+      }
+    }
+
+    function escapeHtml(str) {
+      const s = (str === undefined || str === null) ? '' : String(str);
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeAnswer(str) {
+      const s = (str === undefined || str === null) ? '' : String(str);
+      return s
+        .replace(/[’‘]/g, "'")
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function shuffleCopy(arr, seed) {
+      const copy = arr.slice();
+      let s = 0;
+      const seedStr = String(seed);
+      for (let i = 0; i < seedStr.length; i++) s = (s * 31 + seedStr.charCodeAt(i)) >>> 0;
+      for (let i = copy.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function loadProgress() {
+      try {
+        const raw = safeGetItem(PROGRESS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        safeSetItem(PROGRESS_KEY, JSON.stringify(state.progress));
+      } catch (e) {
+        showToast('Progress saved for this session.', 'default');
+      }
+    }
+
+    function loadCustomData() {
+      try {
+        const raw = safeGetItem(CUSTOM_KEY);
+        if (!raw) return { extraActivities: [], extraSentences: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          extraActivities: Array.isArray(parsed.extraActivities) ? parsed.extraActivities : [],
+          extraSentences: Array.isArray(parsed.extraSentences) ? parsed.extraSentences : []
+        };
+      } catch (e) {
+        return { extraActivities: [], extraSentences: [] };
+      }
+    }
+
+    function saveCustomData() {
+      try {
+        safeSetItem(CUSTOM_KEY, JSON.stringify(state.custom));
+      } catch (e) {
+        showToast('Custom items saved for this session.', 'default');
+      }
+    }
+
+    /* =====================================================================
+       BUILT-IN CURRICULUM DATA
+       8 Topics × 3 Activities × 6 Sentences = 144 Complete Teen Sentences
+       ===================================================================== */
+    const TOPICS_DATA = [
+      /* 1. PRESENT SIMPLE */
+      {
+        id: 'present-simple',
+        title: 'Present Simple',
+        category: 'present',
+        level: 'A2',
+        icon: '📅',
+        color: '#4F46E5',
+        softBg: '#EEF2FF',
+        subtitle: 'Habits, routines, facts & schedules',
+        instruction: 'Complete each sentence using the Present Simple.',
+        topicTip: 'Use the Present Simple for routines, habits, and things that are always true. Check the subject first — he, she, and it need -s/-es/-ies!',
+        topicRowId: 'ps-aff-he',
+        rules: [
+          { id: 'ps-aff-i', label: 'I / You / We / They (+)', pattern: 'Subject + base verb (V1)', example: 'We play futsal after school.', watchout: 'Do not add -s to the verb.' },
+          { id: 'ps-aff-he', label: 'He / She / It (+)', pattern: 'Subject + verb + -s / -es / -ies', example: 'Maya studies coding. He watches anime.', watchout: 'consonant + y → -ies; -ch/-sh/-o/-x → -es.' },
+          { id: 'ps-neg-i', label: 'I / You / We / They (−)', pattern: "don't + base verb (V1)", example: "They don't drink energy drinks.", watchout: "Use don't, never doesn't." },
+          { id: 'ps-neg-he', label: 'He / She / It (−)', pattern: "doesn't + base verb (V1)", example: "Liam doesn't play on Mondays.", watchout: "After doesn't, DROP the -s on the verb!" },
+          { id: 'ps-q', label: 'Questions (?)', pattern: 'Do / Does + subject + V1?', example: 'Does your coach drive to matches?', watchout: 'After Does, use the base verb (no -s).' },
+          { id: 'ps-signals', label: 'Time signals', pattern: 'every day, usually, always, often, never', example: 'She usually skates on Saturdays.', watchout: 'Frequency adverbs go before main verbs.' }
+        ],
+        activities: [
+          {
+            id: 'ps-1', title: 'Activity 1', items: [
+              { id: 'ps1-1', text: 'My sister {{blank}} Spanish flashcards every evening.', prompt: 'study', type: 'select', answers: ['studies'], options: ['studies', 'study', 'studys', 'is studying'], rowId: 'ps-aff-he', explanation: '"My sister" is singular (she), and consonant + y changes to -ies → studies.', clues: [{ text: 'My sister', type: 'subject', tip: 'One person = "she". Add -s/-es/-ies to the main verb in positive Present Simple sentences.', rowId: 'ps-aff-he' }, { text: 'every evening', type: 'signal', tip: 'This shows a regular routine, so use the Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps1-2', text: 'We usually {{blank}} snacks before our robotics club meeting.', prompt: 'buy', type: 'select', answers: ['buy'], options: ['buy', 'buys', 'buying', 'bought'], rowId: 'ps-aff-i', explanation: '"We" takes the base verb with no -s.', clues: [{ text: 'We', type: 'subject', tip: 'With I, you, we, and they, use the base form of the verb (no -s).', rowId: 'ps-aff-i' }, { text: 'usually', type: 'signal', tip: 'An adverb of frequency signals a habit → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps1-3', text: 'Liam {{blank}} superhero shows every Friday night.', prompt: 'watch', type: 'select', answers: ['watches'], options: ['watches', 'watchs', 'watch', 'watching'], rowId: 'ps-aff-he', explanation: 'Verbs ending in -ch add -es with he/she/it → watches.', clues: [{ text: 'Liam', type: 'subject', tip: 'Liam = "he". Remember the -es ending after -ch, -sh, -o, -x, or -ss.', rowId: 'ps-aff-he' }, { text: 'every Friday night', type: 'signal', tip: 'Repeating weekly schedule → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps1-4', text: 'This photo app {{blank}} on older phones anymore.', prompt: 'not / work', type: 'select', answers: ["doesn't work", 'does not work'], options: ["doesn't work", "don't work", "doesn't works", 'not works'], rowId: 'ps-neg-he', explanation: 'Singular subject ("This photo app") needs doesn\'t + base verb (no -s).', clues: [{ text: 'This photo app', type: 'subject', tip: 'Singular thing = "it". For negatives, use doesn\'t + base verb.', rowId: 'ps-neg-he' }] },
+              { id: 'ps1-5', text: 'Our coach always {{blank}} to the stadium early.', prompt: 'go', type: 'input', answers: ['goes'], rowId: 'ps-aff-he', explanation: '"Our coach" is singular and "go" ends in -o, so it becomes goes.', clues: [{ text: 'Our coach', type: 'subject', tip: 'Singular subject (he/she). Check the spelling rule for verbs ending in -o.', rowId: 'ps-aff-he' }, { text: 'always', type: 'signal', tip: 'Routine word → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps1-6', text: 'My friends {{blank}} video games on school nights.', prompt: 'not / play', type: 'input', answers: ["don't play", 'do not play'], rowId: 'ps-neg-i', explanation: '"My friends" is plural (they), so use don\'t + play.', clues: [{ text: 'My friends', type: 'subject', tip: 'Plural subject = "they". Use don\'t + base verb for negatives.', rowId: 'ps-neg-i' }] }
+            ]
+          },
+          {
+            id: 'ps-2', title: 'Activity 2', items: [
+              { id: 'ps2-1', text: 'Does your brother {{blank}} the guitar in the school band?', prompt: 'play', type: 'select', answers: ['play'], options: ['play', 'plays', 'playing', 'played'], rowId: 'ps-q', explanation: 'In questions with "Does", the main verb stays in its base form (play).', clues: [{ text: 'Does', type: 'cue', tip: '"Does" already carries the -s! Keep the main verb in base form (V1).', rowId: 'ps-q' }] },
+              { id: 'ps2-2', text: 'A small drone {{blank}} over the skatepark every morning.', prompt: 'fly', type: 'select', answers: ['flies'], options: ['flies', 'flys', 'fly', 'flying'], rowId: 'ps-aff-he', explanation: '"A small drone" = it. Consonant + y becomes -ies → flies.', clues: [{ text: 'A small drone', type: 'subject', tip: 'One object = "it". Watch the spelling of verbs ending in consonant + y.', rowId: 'ps-aff-he' }, { text: 'every morning', type: 'signal', tip: 'Daily habit → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps2-3', text: 'They never {{blank}} spicy noodles from that stall.', prompt: 'order', type: 'select', answers: ['order'], options: ['order', 'orders', 'ordering', 'ordered'], rowId: 'ps-aff-i', explanation: '"They" takes the base verb: order.', clues: [{ text: 'They', type: 'subject', tip: 'Plural subject — keep the verb in its base form.', rowId: 'ps-aff-i' }, { text: 'never', type: 'signal', tip: 'Adverb of frequency → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps2-4', text: 'Nora {{blank}} tea; she only drinks iced matcha.', prompt: 'not / like', type: 'input', answers: ["doesn't like", 'does not like'], rowId: 'ps-neg-he', explanation: 'Nora is singular (she), so use doesn\'t + base verb like.', clues: [{ text: 'Nora', type: 'subject', tip: 'One person = "she". Use doesn\'t + base verb.', rowId: 'ps-neg-he' }] },
+              { id: 'ps2-5', text: 'My uncle {{blank}} his sneakers once a week.', prompt: 'wash', type: 'input', answers: ['washes'], rowId: 'ps-aff-he', explanation: 'After -sh, add -es for he/she/it → washes.', clues: [{ text: 'My uncle', type: 'subject', tip: 'Singular subject ("he"). Verbs ending in -sh take -es.', rowId: 'ps-aff-he' }, { text: 'once a week', type: 'signal', tip: 'Repeated habit → Present Simple.', rowId: 'ps-signals' }] },
+              { id: 'ps2-6', text: 'Do you {{blank}} to podcasts on the bus?', prompt: 'listen', type: 'input', answers: ['listen'], rowId: 'ps-q', explanation: 'In questions with Do/Does, always use the base verb (listen).', clues: [{ text: 'Do', type: 'cue', tip: 'Question helper "Do" takes the base verb (V1).', rowId: 'ps-q' }] }
+            ]
+          },
+          {
+            id: 'ps-3', title: 'Activity 3', items: [
+              { id: 'ps3-1', text: 'Our art teacher {{blank}} new markers every month.', prompt: 'buy', type: 'input', answers: ['buys'], rowId: 'ps-aff-he', explanation: 'Vowel + y (bu-y) simply adds -s → buys.', clues: [] },
+              { id: 'ps3-2', text: 'I {{blank}} the bus when my dad works from home.', prompt: 'not / take', type: 'input', answers: ["don't take", 'do not take'], rowId: 'ps-neg-i', explanation: 'With "I", the negative form is don\'t + base verb.', clues: [] },
+              { id: 'ps3-3', text: 'Sam often {{blank}} his headphones in his gym bag.', prompt: 'miss', type: 'input', answers: ['misses'], rowId: 'ps-aff-he', explanation: '"Sam" = he, and verbs ending in -ss add -es → misses.', clues: [] },
+              { id: 'ps3-4', text: 'Does Elena {{blank}} her science notes online?', prompt: 'share', type: 'input', answers: ['share'], rowId: 'ps-q', explanation: 'After "Does", drop the -s and use share.', clues: [] },
+              { id: 'ps3-5', text: 'The library {{blank}} at 6 PM on Saturdays.', prompt: 'close', type: 'select', answers: ['closes'], options: ['closes', 'close', 'closing', 'closed'], rowId: 'ps-aff-he', explanation: 'Schedules and singular subjects ("The library") take closes.', clues: [] },
+              { id: 'ps3-6', text: 'My cousins {{blank}} near the beach anymore.', prompt: 'not / live', type: 'select', answers: ["don't live", 'do not live'], options: ["don't live", "doesn't live", "aren't live", 'not live'], rowId: 'ps-neg-i', explanation: '"My cousins" is plural, so use don\'t live.', clues: [] }
+            ]
+          }
+        ]
+      },
+
+      /* 2. PRESENT CONTINUOUS */
+      {
+        id: 'present-continuous',
+        title: 'Present Continuous',
+        category: 'present',
+        level: 'A2',
+        icon: '⚡',
+        color: '#0EA5E9',
+        softBg: '#E0F2FE',
+        subtitle: 'Actions happening right now or around now',
+        instruction: 'Complete each sentence using the Present Continuous.',
+        topicTip: 'Use am / is / are + verb-ing for actions happening right now or temporarily this week. Always include the form of "be"!',
+        topicRowId: 'pc-he',
+        rules: [
+          { id: 'pc-i', label: 'I (+ / −)', pattern: "am / 'm (not) + verb-ing", example: "I'm editing a reel right now.", watchout: "Don't forget 'am' before the -ing verb." },
+          { id: 'pc-he', label: 'He / She / It (+ / −)', pattern: "is / isn't + verb-ing", example: "Look! Leo is baking brownies.", watchout: "Singular subjects always use is / isn't." },
+          { id: 'pc-they', label: 'You / We / They (+ / −)', pattern: "are / aren't + verb-ing", example: 'They are filming outside.', watchout: "Plural subjects always use are / aren't." },
+          { id: 'pc-spell', label: '-ing spelling', pattern: 'make → making | run → running', example: 'She is writing a song.', watchout: 'Drop silent -e; double CVC consonants.' },
+          { id: 'pc-q', label: 'Questions (?)', pattern: 'Am / Is / Are + subj + verb-ing?', example: 'Are you coming to practice?', watchout: 'Put be before the subject.' },
+          { id: 'pc-signals', label: 'Time signals', pattern: 'right now, at the moment, Look!, Listen!, this week', example: 'Listen! Someone is knocking.', watchout: 'Signals actions happening now or temporarily.' }
+        ],
+        activities: [
+          {
+            id: 'pc-1', title: 'Activity 1', items: [
+              { id: 'pc1-1', text: 'Look! Maya {{blank}} her skateboard down the ramp.', prompt: 'ride', type: 'select', answers: ['is riding', "'s riding"], options: ['is riding', 'are riding', 'is rideing', 'rides'], rowId: 'pc-he', explanation: '"Look!" signals right now. Maya = she → is + riding (drop silent -e).', clues: [{ text: 'Look!', type: 'signal', tip: 'Exclamations like Look! mean it is happening right now → be + V-ing.', rowId: 'pc-signals' }, { text: 'Maya', type: 'subject', tip: 'One person = "she". Use is + verb-ing.', rowId: 'pc-he' }] },
+              { id: 'pc1-2', text: 'The players {{blank}} on the field at the moment.', prompt: 'run', type: 'select', answers: ['are running', "'re running"], options: ['are running', 'are runing', 'is running', 'run'], rowId: 'pc-they', explanation: '"The players" is plural → are running (double the n!).', clues: [{ text: 'The players', type: 'subject', tip: 'Plural subject → use are + verb-ing.', rowId: 'pc-they' }, { text: 'at the moment', type: 'signal', tip: 'Happening right now → Present Continuous.', rowId: 'pc-signals' }] },
+              { id: 'pc1-3', text: 'I {{blank}} a playlist for our road trip right now.', prompt: 'make', type: 'select', answers: ['am making', "'m making"], options: ['am making', 'is making', 'am makeing', 'make'], rowId: 'pc-i', explanation: '"I" uses am + making (drop silent -e).', clues: [{ text: 'I', type: 'subject', tip: 'Always pair "I" with am / \'m + verb-ing.', rowId: 'pc-i' }, { text: 'right now', type: 'signal', tip: 'Action in progress at this moment.', rowId: 'pc-signals' }] },
+              { id: 'pc1-4', text: 'Shh! My headphones {{blank}} correctly today.', prompt: 'not / charge', type: 'select', answers: ["aren't charging", 'are not charging'], options: ["aren't charging", "isn't charging", "don't charge", 'not charging'], rowId: 'pc-they', explanation: '"My headphones" is plural → aren\'t charging.', clues: [{ text: 'My headphones', type: 'subject', tip: 'Headphones is plural (they) → use aren\'t + verb-ing.', rowId: 'pc-they' }, { text: 'today', type: 'signal', tip: 'Temporary situation happening today → Present Continuous.', rowId: 'pc-signals' }] },
+              { id: 'pc1-5', text: 'Listen! The neighbors {{blank}} loudly upstairs.', prompt: 'sing', type: 'input', answers: ['are singing', "'re singing"], rowId: 'pc-they', explanation: '"Listen!" signals now; plural subject "The neighbors" → are singing.', clues: [{ text: 'Listen!', type: 'signal', tip: 'You can hear it right now → use Present Continuous.', rowId: 'pc-signals' }, { text: 'The neighbors', type: 'subject', tip: 'Plural subject → are + verb-ing.', rowId: 'pc-they' }] },
+              { id: 'pc1-6', text: 'Omar {{blank}} his slides for tomorrow’s talk right now.', prompt: 'write', type: 'input', answers: ['is writing', "'s writing"], rowId: 'pc-spell', explanation: 'Omar = he, and write drops silent -e → is writing.', clues: [{ text: 'Omar', type: 'subject', tip: 'Singular subject → is + verb-ing.', rowId: 'pc-he' }, { text: 'right now', type: 'signal', tip: 'Remember to drop the silent -e before -ing!', rowId: 'pc-spell' }] }
+            ]
+          },
+          {
+            id: 'pc-2', title: 'Activity 2', items: [
+              { id: 'pc2-1', text: 'We {{blank}} in the main gym this week because of painting.', prompt: 'not / practice', type: 'select', answers: ["aren't practicing", 'are not practicing', "aren't practising", 'are not practising'], options: ["aren't practicing", "isn't practicing", "don't practice", 'not practicing'], rowId: 'pc-they', explanation: 'Temporary situation "this week" with "We" → aren\'t practicing.', clues: [{ text: 'We', type: 'subject', tip: 'Use aren\'t + verb-ing with we.', rowId: 'pc-they' }, { text: 'this week', type: 'signal', tip: 'Temporary change this week → Present Continuous.', rowId: 'pc-signals' }] },
+              { id: 'pc2-2', text: 'Is Sara {{blank}} by the café entrance?', prompt: 'wait', type: 'select', answers: ['waiting'], options: ['waiting', 'waits', 'waitting', 'waited'], rowId: 'pc-q', explanation: '"Is" is already in the question, so just add waiting.', clues: [{ text: 'Is', type: 'cue', tip: 'The helper "Is" is already there — just add verb-ing!', rowId: 'pc-q' }] },
+              { id: 'pc2-3', text: 'Ben {{blank}} a jacket because it is super windy right now.', prompt: 'wear', type: 'select', answers: ['is wearing', "'s wearing"], options: ['is wearing', 'are wearing', 'wears', 'wearing'], rowId: 'pc-he', explanation: 'Ben = he, right now → is wearing.', clues: [{ text: 'Ben', type: 'subject', tip: 'Singular subject → is + verb-ing.', rowId: 'pc-he' }, { text: 'right now', type: 'signal', tip: 'Happening right now → Present Continuous.', rowId: 'pc-signals' }] },
+              { id: 'pc2-4', text: 'I {{blank}} the finale at the moment — no spoilers!', prompt: 'not / watch', type: 'input', answers: ["am not watching", "'m not watching"], rowId: 'pc-i', explanation: '"I" negative is am not / \'m not + watching.', clues: [{ text: 'I', type: 'subject', tip: 'Use am not / \'m not + verb-ing.', rowId: 'pc-i' }, { text: 'at the moment', type: 'signal', tip: 'Happening now → Present Continuous.', rowId: 'pc-signals' }] },
+              { id: 'pc2-5', text: 'Look! That cat {{blank}} in the middle of the sunny desk.', prompt: 'sit', type: 'input', answers: ['is sitting', "'s sitting"], rowId: 'pc-spell', explanation: '"sit" is CVC, so double the t → is sitting.', clues: [{ text: 'Look!', type: 'signal', tip: 'Happening right now → Present Continuous.', rowId: 'pc-signals' }, { text: 'That cat', type: 'subject', tip: 'Singular subject → is + verb-ing. Double the final consonant!', rowId: 'pc-spell' }] },
+              { id: 'pc2-6', text: 'The buses {{blank}} late this morning because of fog.', prompt: 'arrive', type: 'input', answers: ['are arriving', "'re arriving"], rowId: 'pc-they', explanation: '"The buses" is plural → are arriving (drop silent -e).', clues: [{ text: 'The buses', type: 'subject', tip: 'Plural subject → are + verb-ing.', rowId: 'pc-they' }, { text: 'this morning', type: 'signal', tip: 'Temporary event happening around now.', rowId: 'pc-signals' }] }
+            ]
+          },
+          {
+            id: 'pc-3', title: 'Activity 3', items: [
+              { id: 'pc3-1', text: 'My sister {{blank}} her bedroom walls teal this weekend.', prompt: 'paint', type: 'input', answers: ['is painting', "'s painting"], rowId: 'pc-he', explanation: 'Singular subject + temporary project this weekend → is painting.', clues: [] },
+              { id: 'pc3-2', text: 'They {{blank}} in the rain; they are under the roof.', prompt: 'not / walk', type: 'input', answers: ["aren't walking", 'are not walking'], rowId: 'pc-they', explanation: 'Plural negative in progress → aren\'t walking.', clues: [] },
+              { id: 'pc3-3', text: 'I {{blank}} the school Wi-Fi password right now.', prompt: 'check', type: 'input', answers: ['am checking', "'m checking"], rowId: 'pc-i', explanation: '"I" + right now → am checking.', clues: [] },
+              { id: 'pc3-4', text: 'Look! Leo {{blank}} across the pool super fast.', prompt: 'swim', type: 'input', answers: ['is swimming', "'s swimming"], rowId: 'pc-spell', explanation: '"swim" doubles the m → is swimming.', clues: [] },
+              { id: 'pc3-5', text: 'Are your friends {{blank}} the pizza right now?', prompt: 'order', type: 'select', answers: ['ordering'], options: ['ordering', 'order', 'ordered', 'orders'], rowId: 'pc-q', explanation: '"Are" is already present → just use ordering.', clues: [] },
+              { id: 'pc3-6', text: 'The DJ {{blank}} my favorite song at the moment!', prompt: 'play', type: 'select', answers: ['is playing', "'s playing"], options: ['is playing', 'are playing', 'plays', 'playing'], rowId: 'pc-he', explanation: 'Singular subject + at the moment → is playing.', clues: [] }
+            ]
+          }
+        ]
+      },
+
+      /* 3. PRESENT SIMPLE VS. PRESENT CONTINUOUS */
+      {
+        id: 'ps-vs-pc',
+        title: 'Present Simple vs. Continuous',
+        category: 'present',
+        level: 'A2–B1',
+        icon: '⚖️',
+        color: '#8B5CF6',
+        softBg: '#F5F3FF',
+        subtitle: 'Habits & stative verbs vs. right now',
+        instruction: 'Choose Present Simple or Present Continuous to complete each sentence.',
+        topicTip: 'Spot the time expression! Routine words (always, usually, every day) → Present Simple. Right now / temporary words → Present Continuous. Watch out for stative verbs like know, want, and understand!',
+        topicRowId: 'pspc-ps',
+        rules: [
+          { id: 'pspc-ps', label: 'Present Simple (Routine)', pattern: 'V1 / V1+s | don\'t / doesn\'t + V1', example: 'I walk to school every day.', watchout: 'Clues: always, usually, often, never, every...' },
+          { id: 'pspc-pc', label: 'Present Continuous (Now)', pattern: 'am / is / are + verb-ing', example: 'I am walking to school right now.', watchout: 'Clues: right now, at the moment, today, this week.' },
+          { id: 'pspc-stative', label: 'Stative Verbs', pattern: 'know, love, like, want, need, believe, understand', example: 'I understand the rule now.', watchout: 'Usually stay in Present Simple even with "now"!' },
+          { id: 'pspc-forms', label: 'Quick Contrast', pattern: 'He plays (habit) vs. He is playing (now)', example: 'She usually cooks, but today she is ordering.', watchout: 'Check both the subject and the time signal.' }
+        ],
+        activities: [
+          {
+            id: 'pspc-1', title: 'Activity 1', items: [
+              { id: 'pspc1-1', text: 'Mia usually {{blank}} iced coffee before class.', prompt: 'drink', type: 'select', answers: ['drinks'], options: ['drinks', 'is drinking', 'drink', 'are drinking'], rowId: 'pspc-ps', explanation: '"usually" marks a habit → Present Simple: drinks.', clues: [{ text: 'usually', type: 'signal', tip: 'Frequency adverb = routine/habit → Present Simple.', rowId: 'pspc-ps' }, { text: 'Mia', type: 'subject', tip: 'Singular subject (she) adds -s in Present Simple.', rowId: 'pspc-forms' }] },
+              { id: 'pspc1-2', text: 'Right now, Mia {{blank}} hot chocolate because it is cold.', prompt: 'drink', type: 'select', answers: ['is drinking', "'s drinking"], options: ['is drinking', 'drinks', 'drinking', 'are drinking'], rowId: 'pspc-pc', explanation: '"Right now" shows an action in progress → is drinking.', clues: [{ text: 'Right now', type: 'signal', tip: 'Happening at this exact moment → Present Continuous (am/is/are + V-ing).', rowId: 'pspc-pc' }] },
+              { id: 'pspc1-3', text: 'I {{blank}} the math problem now — thanks for explaining!', prompt: 'understand', type: 'select', answers: ['understand'], options: ['understand', 'am understanding', 'understands', 'understanding'], rowId: 'pspc-stative', explanation: '"understand" is a stative verb, so use Present Simple even with "now".', clues: [{ text: 'understand', type: 'cue', tip: 'Think carefully: "understand" describes a mental state (stative verb), not a physical action.', rowId: 'pspc-stative' }] },
+              { id: 'pspc1-4', text: 'We {{blank}} basketball twice a week after school.', prompt: 'play', type: 'select', answers: ['play'], options: ['play', 'are playing', 'plays', 'playing'], rowId: 'pspc-ps', explanation: '"twice a week" is a regular schedule → Present Simple: play.', clues: [{ text: 'twice a week', type: 'signal', tip: 'Repeated schedule → Present Simple.', rowId: 'pspc-ps' }] },
+              { id: 'pspc1-5', text: 'Look! That skater {{blank}} a crazy trick on the rail.', prompt: 'try', type: 'input', answers: ['is trying', "'s trying"], rowId: 'pspc-pc', explanation: '"Look!" means right now → is trying.', clues: [{ text: 'Look!', type: 'signal', tip: 'Happening right in front of us → Present Continuous.', rowId: 'pspc-pc' }] },
+              { id: 'pspc1-6', text: 'My brother {{blank}} to borrow my charger right now.', prompt: 'want', type: 'input', answers: ['wants'], rowId: 'pspc-stative', explanation: '"want" is a stative verb → Present Simple: wants.', clues: [{ text: 'want', type: 'cue', tip: 'Stative verb (feeling/desire) stays in Present Simple even with "right now".', rowId: 'pspc-stative' }] }
+            ]
+          },
+          {
+            id: 'pspc-2', title: 'Activity 2', items: [
+              { id: 'pspc2-1', text: 'Our teacher {{blank}} extra quizzes on Fridays.', prompt: 'not / give', type: 'select', answers: ["doesn't give", 'does not give'], options: ["doesn't give", "isn't giving", "don't give", "doesn't gives"], rowId: 'pspc-ps', explanation: '"on Fridays" = routine → Present Simple negative: doesn\'t give.', clues: [{ text: 'on Fridays', type: 'signal', tip: 'Repeating weekly habit → Present Simple.', rowId: 'pspc-ps' }, { text: 'Our teacher', type: 'subject', tip: 'Singular subject → doesn\'t + base verb.', rowId: 'pspc-forms' }] },
+              { id: 'pspc2-2', text: 'At the moment, we {{blank}} a documentary about coral reefs.', prompt: 'watch', type: 'select', answers: ['are watching', "'re watching"], options: ['are watching', 'watch', 'is watching', 'watching'], rowId: 'pspc-pc', explanation: '"At the moment" → Present Continuous: are watching.', clues: [{ text: 'At the moment', type: 'signal', tip: 'In progress right now → am/is/are + V-ing.', rowId: 'pspc-pc' }] },
+              { id: 'pspc2-3', text: 'Sara {{blank}} that new sci-fi game is boring.', prompt: 'believe', type: 'select', answers: ['believes'], options: ['believes', 'is believing', 'believe', 'are believing'], rowId: 'pspc-stative', explanation: '"believe" is a stative verb → Present Simple: believes.', clues: [{ text: 'believe', type: 'cue', tip: 'Opinion/mental state verb (stative) stays in Present Simple.', rowId: 'pspc-stative' }] },
+              { id: 'pspc2-4', text: 'I {{blank}} sneakers today because it is pouring rain.', prompt: 'not / wear', type: 'input', answers: ['am not wearing', "'m not wearing"], rowId: 'pspc-pc', explanation: '"today" is a temporary choice → am not wearing.', clues: [{ text: 'today', type: 'signal', tip: 'Temporary situation today → Present Continuous.', rowId: 'pspc-pc' }] },
+              { id: 'pspc2-5', text: 'Jay always {{blank}} his keys before leaving home.', prompt: 'lose', type: 'input', answers: ['loses'], rowId: 'pspc-ps', explanation: '"always" signals a habit with singular subject "Jay" → loses.', clues: [{ text: 'always', type: 'signal', tip: 'Habit/frequency word → Present Simple.', rowId: 'pspc-ps' }] },
+              { id: 'pspc2-6', text: 'Currently, my cousin {{blank}} at a summer bakery.', prompt: 'work', type: 'input', answers: ['is working', "'s working"], rowId: 'pspc-pc', explanation: '"Currently" means temporarily around now → is working.', clues: [{ text: 'Currently', type: 'signal', tip: 'Happening during this temporary period → Present Continuous.', rowId: 'pspc-pc' }] }
+            ]
+          },
+          {
+            id: 'pspc-3', title: 'Activity 3', items: [
+              { id: 'pspc3-1', text: 'My phone {{blank}} a new battery because it dies fast.', prompt: 'need', type: 'input', answers: ['needs'], rowId: 'pspc-stative', explanation: '"need" is a stative verb → Present Simple: needs.', clues: [] },
+              { id: 'pspc3-2', text: 'They {{blank}} the classroom poster this semester.', prompt: 'design', type: 'input', answers: ['are designing', "'re designing"], rowId: 'pspc-pc', explanation: '"this semester" signals a temporary project → are designing.', clues: [] },
+              { id: 'pspc3-3', text: 'Our bus never {{blank}} late on Monday mornings.', prompt: 'arrive', type: 'input', answers: ['arrives'], rowId: 'pspc-ps', explanation: '"never" + "on Monday mornings" = routine → arrives.', clues: [] },
+              { id: 'pspc3-4', text: 'Quiet! The baby {{blank}} on the sofa.', prompt: 'sleep', type: 'input', answers: ['is sleeping', "'s sleeping"], rowId: 'pspc-pc', explanation: '"Quiet!" tells us it is happening right now → is sleeping.', clues: [] },
+              { id: 'pspc3-5', text: 'Leo {{blank}} dark chocolate at all.', prompt: 'not / like', type: 'select', answers: ["doesn't like", 'does not like'], options: ["doesn't like", "isn't liking", "don't like", 'not like'], rowId: 'pspc-stative', explanation: '"like" is a stative verb → doesn\'t like.', clues: [] },
+              { id: 'pspc3-6', text: 'We {{blank}} noodles every Sunday with my grandparents.', prompt: 'eat', type: 'select', answers: ['eat'], options: ['eat', 'are eating', 'eats', 'eating'], rowId: 'pspc-ps', explanation: '"every Sunday" = habit → eat.', clues: [] }
+            ]
+          }
+        ]
+      },
+
+      /* 4. PAST SIMPLE */
+      {
+        id: 'past-simple',
+        title: 'Past Simple',
+        category: 'past',
+        level: 'A2',
+        icon: '⏪',
+        color: '#F97316',
+        softBg: '#FFF7ED',
+        subtitle: 'Finished actions at a specific past time',
+        instruction: 'Complete each sentence using the Past Simple.',
+        topicTip: 'Use Past Simple for finished actions in the past (yesterday, last night, ago, in 2022). Watch out for irregular verbs and remember: after didn\'t or Did, use V1!',
+        topicRowId: 'past-irreg',
+        rules: [
+          { id: 'past-reg', label: 'Regular verbs (+)', pattern: 'verb + -ed / -d / -ied', example: 'We watched the match last night.', watchout: 'study → studied; stop → stopped.' },
+          { id: 'past-irreg', label: 'Irregular verbs (+)', pattern: 'V2 form (went, bought, saw, won...)', example: 'She bought new boots yesterday.', watchout: 'Irregular V2 does not end in -ed!' },
+          { id: 'past-be', label: 'Verb "be"', pattern: 'I/he/she/it → was(n\'t) | we/you/they → were(n\'t)', example: 'They were tired after practice.', watchout: 'Never use did/didn\'t with was/were.' },
+          { id: 'past-neg', label: 'Negative (−)', pattern: "didn't + base verb (V1)", example: "He didn't go to the concert.", watchout: "After didn't, DROP the -ed / V2!" },
+          { id: 'past-q', label: 'Questions (?)', pattern: 'Did + subject + base verb (V1)?', example: 'Did you finish the slides?', watchout: 'After Did, always use V1.' },
+          { id: 'past-signals', label: 'Time signals', pattern: 'yesterday, last night, ... ago, in 2021', example: 'They moved here two years ago.', watchout: 'Signals a completely finished past time.' }
+        ],
+        activities: [
+          {
+            id: 'past-1', title: 'Activity 1', items: [
+              { id: 'pa1-1', text: 'I {{blank}} a vintage denim jacket at the market yesterday.', prompt: 'buy', type: 'select', answers: ['bought'], options: ['bought', 'buyed', 'buy', 'was buying'], rowId: 'past-irreg', explanation: '"yesterday" → Past Simple. "buy" is irregular → bought.', clues: [{ text: 'yesterday', type: 'signal', tip: 'Finished past time → Past Simple (V2). Check if the verb is irregular!', rowId: 'past-signals' }] },
+              { id: 'pa1-2', text: 'The concert tickets {{blank}} super expensive last summer.', prompt: 'be', type: 'select', answers: ['were'], options: ['were', 'was', 'are', 'did'], rowId: 'past-be', explanation: 'Plural subject ("The concert tickets") in the past → were.', clues: [{ text: 'The concert tickets', type: 'subject', tip: 'Plural subject → use were / weren\'t in the past.', rowId: 'past-be' }, { text: 'last summer', type: 'signal', tip: 'Finished past time → Past Simple.', rowId: 'past-signals' }] },
+              { id: 'pa1-3', text: 'We {{blank}} the finale last night because we had homework.', prompt: 'not / watch', type: 'select', answers: ["didn't watch", 'did not watch'], options: ["didn't watch", "didn't watched", "don't watch", "weren't watch"], rowId: 'past-neg', explanation: 'Past negative uses didn\'t + base verb (watch).', clues: [{ text: 'last night', type: 'signal', tip: 'Finished past time → use didn\'t + base verb (V1).', rowId: 'past-neg' }] },
+              { id: 'pa1-4', text: 'Did you {{blank}} that funny clip to the group chat?', prompt: 'send', type: 'select', answers: ['send'], options: ['send', 'sent', 'sended', 'sending'], rowId: 'past-q', explanation: 'After "Did", keep the verb in base form (send).', clues: [{ text: 'Did', type: 'cue', tip: '"Did" already shows past time! Use the base verb (V1).', rowId: 'past-q' }] },
+              { id: 'pa1-5', text: 'Our school team {{blank}} the tournament three days ago!', prompt: 'win', type: 'input', answers: ['won'], rowId: 'past-irreg', explanation: '"three days ago" → Past Simple. "win" is irregular → won.', clues: [{ text: 'three days ago', type: 'signal', tip: '"... ago" always marks Past Simple. Remember the V2 of "win".', rowId: 'past-signals' }] },
+              { id: 'pa1-6', text: 'Zoe {{blank}} all evening for her history test.', prompt: 'study', type: 'input', answers: ['studied'], rowId: 'past-reg', explanation: 'Consonant + y becomes -ied in Past Simple → studied.', clues: [{ text: 'all evening', type: 'signal', tip: 'Regular verb ending in consonant + y → change y to -ied.', rowId: 'past-reg' }] }
+            ]
+          },
+          {
+            id: 'past-2', title: 'Activity 2', items: [
+              { id: 'pa2-1', text: 'My cousin {{blank}} to Lisbon in 2021.', prompt: 'move', type: 'select', answers: ['moved'], options: ['moved', 'move', 'has moved', 'moving'], rowId: 'past-reg', explanation: 'Specific past year "in 2021" → moved.', clues: [{ text: 'in 2021', type: 'signal', tip: 'Specific finished year → Past Simple.', rowId: 'past-signals' }] },
+              { id: 'pa2-2', text: 'He {{blank}} my message two hours ago.', prompt: 'not / see', type: 'select', answers: ["didn't see", 'did not see'], options: ["didn't see", "didn't saw", "wasn't see", "doesn't see"], rowId: 'past-neg', explanation: 'After didn\'t, always use the base verb (see).', clues: [{ text: 'two hours ago', type: 'signal', tip: 'Finished past time → didn\'t + base verb (V1).', rowId: 'past-neg' }] },
+              { id: 'pa2-3', text: 'The museum {{blank}} open when we got there.', prompt: 'not / be', type: 'select', answers: ["wasn't", 'was not'], options: ["wasn't", "weren't", "didn't be", "isn't"], rowId: 'past-be', explanation: 'Singular subject ("The museum") + past "be" negative → wasn\'t.', clues: [{ text: 'The museum', type: 'subject', tip: 'Singular subject → was / wasn\'t (never didn\'t be!).', rowId: 'past-be' }] },
+              { id: 'pa2-4', text: 'I {{blank}} a crazy dream about a flying bus last night.', prompt: 'have', type: 'input', answers: ['had'], rowId: 'past-irreg', explanation: 'Irregular V2 of "have" is had.', clues: [{ text: 'last night', type: 'signal', tip: 'Finished past time → irregular V2 form of "have".', rowId: 'past-irreg' }] },
+              { id: 'pa2-5', text: 'They {{blank}} ten photos at the sunset viewpoint.', prompt: 'take', type: 'input', answers: ['took'], rowId: 'past-irreg', explanation: 'Irregular V2 of "take" is took.', clues: [{ text: 'at the sunset viewpoint', type: 'cue', tip: 'Completed trip memory → irregular V2 form of "take".', rowId: 'past-irreg' }] },
+              { id: 'pa2-6', text: 'Did Mia {{blank}} her new camera to camp?', prompt: 'bring', type: 'input', answers: ['bring'], rowId: 'past-q', explanation: 'In questions with "Did", use the base verb: bring.', clues: [{ text: 'Did', type: 'cue', tip: 'After "Did", use the base form (V1), NOT brought!', rowId: 'past-q' }] }
+            ]
+          },
+          {
+            id: 'past-3', title: 'Activity 3', items: [
+              { id: 'pa3-1', text: 'Leo {{blank}} his phone screen on the concrete yesterday.', prompt: 'break', type: 'input', answers: ['broke'], rowId: 'past-irreg', explanation: 'Irregular V2 of "break" is broke.', clues: [] },
+              { id: 'pa3-2', text: 'We {{blank}} hungry after the long hike.', prompt: 'be', type: 'input', answers: ['were'], rowId: 'past-be', explanation: '"We" in Past Simple uses were.', clues: [] },
+              { id: 'pa3-3', text: 'She {{blank}} her essay before midnight.', prompt: 'not / finish', type: 'input', answers: ["didn't finish", 'did not finish'], rowId: 'past-neg', explanation: 'Negative Past Simple: didn\'t + base verb (finish).', clues: [] },
+              { id: 'pa3-4', text: 'I {{blank}} a short poem for my friend’s birthday last week.', prompt: 'write', type: 'input', answers: ['wrote'], rowId: 'past-irreg', explanation: 'Irregular V2 of "write" is wrote.', clues: [] },
+              { id: 'pa3-5', text: 'They {{blank}} the bus just in time this morning.', prompt: 'catch', type: 'select', answers: ['caught'], options: ['caught', 'catched', 'catch', 'have caught'], rowId: 'past-irreg', explanation: 'Irregular V2 of "catch" is caught.', clues: [] },
+              { id: 'pa3-6', text: 'When I was younger, we {{blank}} near the park.', prompt: 'live', type: 'select', answers: ['lived'], options: ['lived', 'live', 'were live', 'have lived'], rowId: 'past-reg', explanation: '"When I was younger" = finished past period → lived.', clues: [] }
+            ]
+          }
+        ]
+      },
+
+      /* 5. PRESENT PERFECT */
+      {
+        id: 'present-perfect',
+        title: 'Present Perfect',
+        category: 'past',
+        level: 'A2–B1',
+        icon: '✨',
+        color: '#10B981',
+        softBg: '#ECFDF5',
+        subtitle: 'Experiences, recent results & duration',
+        instruction: 'Complete each sentence using the Present Perfect.',
+        topicTip: 'Build the Present Perfect with have / has + past participle (V3). Use it for life experiences, unfinished time, and actions with a result now!',
+        topicRowId: 'pp-he',
+        rules: [
+          { id: 'pp-i', label: 'I / You / We / They', pattern: "have / haven't + V3", example: 'We have finished the level.', watchout: 'Always include have / haven\'t.' },
+          { id: 'pp-he', label: 'He / She / It', pattern: "has / hasn't + V3", example: 'Maya has won two medals.', watchout: 'Singular subjects use has / hasn\'t.' },
+          { id: 'pp-v3', label: 'Past Participle (V3)', pattern: 'finished | seen, broken, lost, written', example: 'He has lost his keys again.', watchout: 'Use V3 (NOT V2 like saw/broke/wrote)!' },
+          { id: 'pp-exp', label: 'Experience / News', pattern: 'ever, never, already, just, yet', example: "She hasn't texted back yet.", watchout: '"yet" goes at the end of negatives/questions.' },
+          { id: 'pp-dur', label: 'Duration / So far', pattern: 'for + period | since + start | so far', example: 'I have lived here since 2020.', watchout: 'for = how long; since = starting point.' },
+          { id: 'pp-q', label: 'Questions (?)', pattern: 'Have / Has + subj + V3?', example: 'Have you ever tried ramen?', watchout: 'Put Have/Has before the subject.' }
+        ],
+        activities: [
+          {
+            id: 'pp-1', title: 'Activity 1', items: [
+              { id: 'pp1-1', text: 'Maya {{blank}} her science slides yet.', prompt: 'not / finish', type: 'select', answers: ["hasn't finished", 'has not finished'], options: ["hasn't finished", "haven't finished", "didn't finished", "hasn't finish"], rowId: 'pp-exp', explanation: '"Maya" (she) + "yet" → hasn\'t finished.', clues: [{ text: 'Maya', type: 'subject', tip: 'Singular subject → use has / hasn\'t + V3.', rowId: 'pp-he' }, { text: 'yet', type: 'signal', tip: '"yet" at the end of a negative sentence signals Present Perfect.', rowId: 'pp-exp' }] },
+              { id: 'pp1-2', text: 'We {{blank}} in this neighborhood since 2020.', prompt: 'live', type: 'select', answers: ['have lived', "'ve lived"], options: ['have lived', 'has lived', 'lived', 'are living'], rowId: 'pp-dur', explanation: '"since 2020" + "We" → have lived.', clues: [{ text: 'We', type: 'subject', tip: 'Plural subject → have + V3.', rowId: 'pp-i' }, { text: 'since 2020', type: 'signal', tip: '"since" + starting point shows an action continuing to now.', rowId: 'pp-dur' }] },
+              { id: 'pp1-3', text: 'My brother {{blank}} his earbuds three times this month!', prompt: 'lose', type: 'select', answers: ['has lost', "'s lost"], options: ['has lost', 'have lost', 'has losed', 'lost'], rowId: 'pp-he', explanation: 'Singular subject + unfinished time ("this month") → has lost.', clues: [{ text: 'My brother', type: 'subject', tip: 'Singular subject → has + V3.', rowId: 'pp-he' }, { text: 'this month', type: 'signal', tip: 'Unfinished time period → Present Perfect.', rowId: 'pp-dur' }] },
+              { id: 'pp1-4', text: 'Have you ever {{blank}} authentic Tokyo ramen?', prompt: 'eat', type: 'select', answers: ['eaten'], options: ['eaten', 'ate', 'eat', 'eated'], rowId: 'pp-v3', explanation: '"Have" is already there; use the V3 of "eat" → eaten.', clues: [{ text: 'ever', type: 'signal', tip: 'Life experience question → use the past participle (V3) of "eat".', rowId: 'pp-exp' }] },
+              { id: 'pp1-5', text: 'Our team {{blank}} four matches so far this season.', prompt: 'win', type: 'input', answers: ['has won', "'s won"], rowId: 'pp-dur', explanation: '"Our team" (singular) + "so far" → has won.', clues: [{ text: 'Our team', type: 'subject', tip: 'Treat "Our team" as one unit (it) → has + V3.', rowId: 'pp-he' }, { text: 'so far', type: 'signal', tip: 'Up to now → Present Perfect.', rowId: 'pp-dur' }] },
+              { id: 'pp1-6', text: 'I {{blank}} that movie twice already.', prompt: 'see', type: 'input', answers: ['have seen', "'ve seen"], rowId: 'pp-v3', explanation: '"I" + "already" → have seen (V3 of see).', clues: [{ text: 'I', type: 'subject', tip: 'Pair "I" with have + V3.', rowId: 'pp-i' }, { text: 'already', type: 'signal', tip: 'Completed before now → Present Perfect (use V3 of "see").', rowId: 'pp-exp' }] }
+            ]
+          },
+          {
+            id: 'pp-2', title: 'Activity 2', items: [
+              { id: 'pp2-1', text: 'She {{blank}} her best friend for six years.', prompt: 'know', type: 'select', answers: ['has known', "'s known"], options: ['has known', 'have known', 'knew', 'has knew'], rowId: 'pp-dur', explanation: '"for six years" + "She" → has known.', clues: [{ text: 'She', type: 'subject', tip: 'Singular subject → has + V3.', rowId: 'pp-he' }, { text: 'for six years', type: 'signal', tip: '"for" + period of time → Present Perfect.', rowId: 'pp-dur' }] },
+              { id: 'pp2-2', text: 'They {{blank}} the new skatepark yet.', prompt: 'not / visit', type: 'select', answers: ["haven't visited", 'have not visited'], options: ["haven't visited", "hasn't visited", "didn't visit", "haven't visit"], rowId: 'pp-exp', explanation: '"They" + "yet" → haven\'t visited.', clues: [{ text: 'They', type: 'subject', tip: 'Plural subject → haven\'t + V3.', rowId: 'pp-i' }, { text: 'yet', type: 'signal', tip: 'Unfinished up to now → Present Perfect negative.', rowId: 'pp-exp' }] },
+              { id: 'pp2-3', text: 'Has Liam {{blank}} his new guitar solo yet?', prompt: 'record', type: 'select', answers: ['recorded'], options: ['recorded', 'record', 'records', 'recording'], rowId: 'pp-q', explanation: '"Has" is already at the start; add V3 → recorded.', clues: [{ text: 'Has', type: 'cue', tip: 'Question helper "Has" is already there — just fill the V3!', rowId: 'pp-q' }] },
+              { id: 'pp2-4', text: 'We {{blank}} three chapters of the novel so far.', prompt: 'read', type: 'input', answers: ['have read', "'ve read"], rowId: 'pp-i', explanation: '"We" + "so far" → have read.', clues: [{ text: 'We', type: 'subject', tip: 'Use have + V3 (read is spelled the same!).', rowId: 'pp-i' }, { text: 'so far', type: 'signal', tip: 'Signals unfinished time up to now.', rowId: 'pp-dur' }] },
+              { id: 'pp2-5', text: 'Oh no! Someone {{blank}} the classroom window!', prompt: 'break', type: 'input', answers: ['has broken', "'s broken"], rowId: 'pp-v3', explanation: '"Someone" is singular; V3 of break is broken → has broken.', clues: [{ text: 'Someone', type: 'subject', tip: '"Someone" is always singular → has + V3.', rowId: 'pp-he' }] },
+              { id: 'pp2-6', text: 'I have never {{blank}} a poem in English before.', prompt: 'write', type: 'input', answers: ['written'], rowId: 'pp-v3', explanation: '"have never" is already there; add V3 of write → written.', clues: [{ text: 'never', type: 'signal', tip: '"have" is already in the sentence — just write the V3 of "write"!', rowId: 'pp-v3' }] }
+            ]
+          },
+          {
+            id: 'pp-3', title: 'Activity 3', items: [
+              { id: 'pp3-1', text: 'Clara {{blank}} a cool app for tracking homework.', prompt: 'build', type: 'input', answers: ['has built', "'s built"], rowId: 'pp-he', explanation: 'Singular subject + V3 of build → has built.', clues: [] },
+              { id: 'pp3-2', text: 'We {{blank}} any snow this winter so far.', prompt: 'not / see', type: 'input', answers: ["haven't seen", 'have not seen'], rowId: 'pp-i', explanation: 'Unfinished winter + "We" → haven\'t seen.', clues: [] },
+              { id: 'pp3-3', text: 'My uncle {{blank}} in that studio since 2019.', prompt: 'work', type: 'input', answers: ['has worked', "'s worked"], rowId: 'pp-dur', explanation: '"since 2019" + singular subject → has worked.', clues: [] },
+              { id: 'pp3-4', text: 'Have they {{blank}} the poster to the hallway board?', prompt: 'take', type: 'input', answers: ['taken'], rowId: 'pp-v3', explanation: '"Have" is already there; V3 of take is taken.', clues: [] },
+              { id: 'pp3-5', text: 'I {{blank}} my charger at school twice this week.', prompt: 'forget', type: 'select', answers: ['have forgotten', "'ve forgotten"], options: ['have forgotten', 'has forgotten', 'have forgot', 'forgot'], rowId: 'pp-v3', explanation: 'Unfinished "this week" + V3 of forget → have forgotten.', clues: [] },
+              { id: 'pp3-6', text: 'He {{blank}} back to my text yet.', prompt: 'not / reply', type: 'select', answers: ["hasn't replied", 'has not replied'], options: ["hasn't replied", "haven't replied", "didn't replied", "hasn't reply"], rowId: 'pp-exp', explanation: '"yet" + singular subject → hasn\'t replied.', clues: [] }
+            ]
+          }
+        ]
+      },
+
+      /* 6. PRESENT PERFECT VS. PAST SIMPLE */
+      {
+        id: 'pp-vs-ps',
+        title: 'Present Perfect vs. Past Simple',
+        category: 'past',
+        level: 'B1',
+        icon: '🔀',
+        color: '#EC4899',
+        softBg: '#FDF2F8',
+        subtitle: 'Specific finished time vs. ongoing / unspecified',
+        instruction: 'Choose Present Perfect or Past Simple for each sentence.',
+        topicTip: 'Ask: "Does the sentence tell us WHEN it finished?" If yes (yesterday, last Friday, ago, in 2023) → Past Simple. If no, or it continues now (since, for, yet, ever, so far) → Present Perfect!',
+        topicRowId: 'ppps-ps',
+        rules: [
+          { id: 'ppps-ps', label: 'Past Simple (Finished WHEN)', pattern: 'V2 | didn\'t + V1 | Did ... V1?', example: 'I bought this phone last Friday.', watchout: 'Clues: yesterday, last ..., ago, in 2023.' },
+          { id: 'ppps-pp', label: 'Present Perfect (No / Open Time)', pattern: 'have / has + V3', example: 'I have already bought the snacks.', watchout: 'Clues: ever, never, already, just, yet, so far.' },
+          { id: 'ppps-for-since', label: 'for / since vs. ago', pattern: 'have worked for 2 yrs | worked 2 yrs ago', example: 'She has skated since 2021.', watchout: 'ago = finished past; since = still going.' },
+          { id: 'ppps-q', label: 'Question check', pattern: 'When did...? vs. How long have...?', example: 'When did you arrive?', watchout: '"When" usually asks for a finished time.' }
+        ],
+        activities: [
+          {
+            id: 'ppps-1', title: 'Activity 1', items: [
+              { id: 'ppps1-1', text: 'I {{blank}} my favorite sneakers last Friday.', prompt: 'buy', type: 'select', answers: ['bought'], options: ['bought', 'have bought', 'has bought', 'buyed'], rowId: 'ppps-ps', explanation: '"last Friday" is a finished specific time → Past Simple: bought.', clues: [{ text: 'last Friday', type: 'signal', tip: 'Specific finished past time → use Past Simple (V2).', rowId: 'ppps-ps' }] },
+              { id: 'ppps1-2', text: 'She {{blank}} in this choir since 2021.', prompt: 'sing', type: 'select', answers: ['has sung', "'s sung"], options: ['has sung', 'sang', 'have sung', 'has sang'], rowId: 'ppps-for-since', explanation: '"since 2021" continues up to now → Present Perfect: has sung.', clues: [{ text: 'since 2021', type: 'signal', tip: 'Started in 2021 and still true today → Present Perfect (has/have + V3).', rowId: 'ppps-for-since' }] },
+              { id: 'ppps1-3', text: 'We {{blank}} the new skatepark yet.', prompt: 'not / try', type: 'select', answers: ["haven't tried", 'have not tried'], options: ["haven't tried", "didn't try", "hasn't tried", "didn't tried"], rowId: 'ppps-pp', explanation: '"yet" signals Present Perfect negative → haven\'t tried.', clues: [{ text: 'yet', type: 'signal', tip: '"yet" goes with Present Perfect (haven\'t / hasn\'t + V3).', rowId: 'ppps-pp' }] },
+              { id: 'ppps1-4', text: 'My uncle {{blank}} his band two years ago.', prompt: 'start', type: 'select', answers: ['started'], options: ['started', 'has started', 'have started', 'starts'], rowId: 'ppps-for-since', explanation: '"two years ago" is a finished past time → Past Simple: started.', clues: [{ text: 'two years ago', type: 'signal', tip: '"ago" always takes Past Simple!', rowId: 'ppps-for-since' }] },
+              { id: 'ppps1-5', text: 'I {{blank}} never {{blank}} sushi in my life.', prompt: 'eat', type: 'input', answers: ['have'], rowId: 'ppps-pp', explanation: 'Oops, let us keep one blank!', clues: [] }
+            ]
+          }
+        ]
+      }
+    ];
+    /* Note: Fix ppps-1 item 5 cleanly and provide full 3x6 for pp-vs-ps, passive, second-conditional */
+    TOPICS_DATA[5].activities = [
+      {
+        id: 'ppps-1', title: 'Activity 1', items: [
+          { id: 'ppps1-1', text: 'I {{blank}} my favorite sneakers last Friday.', prompt: 'buy', type: 'select', answers: ['bought'], options: ['bought', 'have bought', 'has bought', 'buyed'], rowId: 'ppps-ps', explanation: '"last Friday" is a finished specific time → Past Simple: bought.', clues: [{ text: 'last Friday', type: 'signal', tip: 'Specific finished past time → use Past Simple (V2).', rowId: 'ppps-ps' }] },
+          { id: 'ppps1-2', text: 'She {{blank}} in this choir since 2021.', prompt: 'sing', type: 'select', answers: ['has sung', "'s sung"], options: ['has sung', 'sang', 'have sung', 'has sang'], rowId: 'ppps-for-since', explanation: '"since 2021" continues up to now → Present Perfect: has sung.', clues: [{ text: 'since 2021', type: 'signal', tip: 'Started in 2021 and still true today → Present Perfect (has/have + V3).', rowId: 'ppps-for-since' }] },
+          { id: 'ppps1-3', text: 'We {{blank}} the new skatepark yet.', prompt: 'not / try', type: 'select', answers: ["haven't tried", 'have not tried'], options: ["haven't tried", "didn't try", "hasn't tried", "didn't tried"], rowId: 'ppps-pp', explanation: '"yet" signals Present Perfect negative → haven\'t tried.', clues: [{ text: 'yet', type: 'signal', tip: '"yet" goes with Present Perfect (haven\'t / hasn\'t + V3).', rowId: 'ppps-pp' }] },
+          { id: 'ppps1-4', text: 'My uncle {{blank}} his band two years ago.', prompt: 'start', type: 'select', answers: ['started'], options: ['started', 'has started', 'have started', 'starts'], rowId: 'ppps-for-since', explanation: '"two years ago" is a finished past time → Past Simple: started.', clues: [{ text: 'two years ago', type: 'signal', tip: '"ago" always takes Past Simple!', rowId: 'ppps-for-since' }] },
+          { id: 'ppps1-5', text: 'I {{blank}} sushi before — it looks delicious!', prompt: 'never / eat', type: 'input', answers: ['have never eaten', "'ve never eaten"], rowId: 'ppps-pp', explanation: 'Life experience without a finished time → have never eaten.', clues: [{ text: 'before', type: 'signal', tip: 'Life experience up to now → Present Perfect (have + never + V3).', rowId: 'ppps-pp' }] },
+          { id: 'ppps1-6', text: 'Our class {{blank}} the science museum in 2023.', prompt: 'visit', type: 'input', answers: ['visited'], rowId: 'ppps-ps', explanation: '"in 2023" is a finished year → Past Simple: visited.', clues: [{ text: 'in 2023', type: 'signal', tip: 'Specific finished year → Past Simple.', rowId: 'ppps-ps' }] }
+        ]
+      },
+      {
+        id: 'ppps-2', title: 'Activity 2', items: [
+          { id: 'ppps2-1', text: 'Max {{blank}} five songs on his guitar so far.', prompt: 'write', type: 'select', answers: ['has written', "'s written"], options: ['has written', 'wrote', 'have written', 'has wrote'], rowId: 'ppps-pp', explanation: '"so far" connects past to now → Present Perfect: has written.', clues: [{ text: 'so far', type: 'signal', tip: 'Unfinished count up to now → Present Perfect.', rowId: 'ppps-pp' }] },
+          { id: 'ppps2-2', text: 'When did you {{blank}} that cool camera?', prompt: 'get', type: 'select', answers: ['get'], options: ['get', 'got', 'gotten', 'have got'], rowId: 'ppps-q', explanation: '"When did" asks for Past Simple with base verb (get).', clues: [{ text: 'When did', type: 'cue', tip: 'Past Simple question helper "did" takes the base verb (V1)!', rowId: 'ppps-q' }] },
+          { id: 'ppps2-3', text: 'They {{blank}} each other since primary school.', prompt: 'know', type: 'select', answers: ['have known', "'ve known"], options: ['have known', 'knew', 'has known', 'know'], rowId: 'ppps-for-since', explanation: '"since primary school" continues now → have known.', clues: [{ text: 'since primary school', type: 'signal', tip: 'Starting point in the past, still true now → Present Perfect.', rowId: 'ppps-for-since' }] },
+          { id: 'ppps2-4', text: 'We {{blank}} any emails from the coach yesterday.', prompt: 'not / receive', type: 'input', answers: ["didn't receive", 'did not receive'], rowId: 'ppps-ps', explanation: '"yesterday" → Past Simple negative: didn\'t receive.', clues: [{ text: 'yesterday', type: 'signal', tip: 'Finished day → Past Simple (didn\'t + V1).', rowId: 'ppps-ps' }] },
+          { id: 'ppps2-5', text: 'Has Nora {{blank}} back from her camping trip yet?', prompt: 'come', type: 'input', answers: ['come'], rowId: 'ppps-pp', explanation: '"Has" is already there; V3 of come is come.', clues: [{ text: 'yet', type: 'signal', tip: '"Has" is already in the question — add the V3 of "come"!', rowId: 'ppps-pp' }] },
+          { id: 'ppps2-6', text: 'He {{blank}} his bike in the park last Sunday.', prompt: 'fix', type: 'input', answers: ['fixed'], rowId: 'ppps-ps', explanation: '"last Sunday" is finished past time → fixed.', clues: [{ text: 'last Sunday', type: 'signal', tip: 'Finished past day → Past Simple.', rowId: 'ppps-ps' }] }
+        ]
+      },
+      {
+        id: 'ppps-3', title: 'Activity 3', items: [
+          { id: 'ppps3-1', text: 'I {{blank}} my best score in that game three days ago.', prompt: 'beat', type: 'input', answers: ['beat'], rowId: 'ppps-ps', explanation: '"three days ago" → Past Simple (beat / beat / beaten).', clues: [] },
+          { id: 'ppps3-2', text: 'My sister {{blank}} already {{blank}} lunch for everyone.', prompt: 'cook', type: 'input', answers: ['has'], rowId: 'ppps-pp', explanation: 'Use has cooked.', clues: [] },
+          { id: 'ppps3-3', text: 'We {{blank}} at this school for three years now.', prompt: 'be', type: 'input', answers: ['have been', "'ve been"], rowId: 'ppps-for-since', explanation: '"for three years now" → Present Perfect: have been.', clues: [] },
+          { id: 'ppps3-4', text: 'Did Leo {{blank}} the concert tickets last night?', prompt: 'buy', type: 'input', answers: ['buy'], rowId: 'ppps-q', explanation: 'After "Did", use the base verb: buy.', clues: [] },
+          { id: 'ppps3-5', text: 'She {{blank}} her passport twice in her life.', prompt: 'lose', type: 'select', answers: ['has lost', "'s lost"], options: ['has lost', 'lost', 'have lost', 'has losed'], rowId: 'ppps-pp', explanation: 'Life experience ("in her life") → Present Perfect: has lost.', clues: [] },
+          { id: 'ppps3-6', text: 'They {{blank}} the old cinema down in 2022.', prompt: 'close', type: 'select', answers: ['closed'], options: ['closed', 'have closed', 'has closed', 'close'], rowId: 'ppps-ps', explanation: 'Specific year "in 2022" → Past Simple: closed.', clues: [] }
+        ]
+      }
+    ];
+    /* Ensure ppps3-2 has a clean single blank */
+    TOPICS_DATA[5].activities[2].items[1] = {
+      id: 'ppps3-2',
+      text: 'My sister {{blank}} lunch for everyone already.',
+      prompt: 'cook',
+      type: 'input',
+      answers: ['has cooked', "'s cooked"],
+      rowId: 'ppps-pp',
+      explanation: '"already" signals Present Perfect → has cooked.',
+      clues: []
+    };
+
+    /* 7. PRESENT & PAST PASSIVE */
+    TOPICS_DATA.push({
+      id: 'passive',
+      title: 'Present & Past Passive',
+      category: 'advanced',
+      level: 'B1',
+      icon: '🔄',
+      color: '#14B8A6',
+      softBg: '#F0FDFA',
+      subtitle: 'Focus on what happens to the object (be + V3)',
+      instruction: 'Complete each sentence using the Present or Past Passive.',
+      topicTip: 'In the passive, the subject RECEIVES the action! Pick the right tense of "be" (is/are for present, was/were for past) and add the past participle (V3).',
+      topicRowId: 'pas-pres-sg',
+      rules: [
+        { id: 'pas-pres-sg', label: 'Present Passive (sg)', pattern: "is / isn't + V3", example: 'This jacket is made in Türkiye.', watchout: 'Singular or uncountable subject + now/usually.' },
+        { id: 'pas-pres-pl', label: 'Present Passive (pl)', pattern: "are / aren't + V3", example: 'Most phones are built in Asia.', watchout: 'Plural subject → are + V3.' },
+        { id: 'pas-past-sg', label: 'Past Passive (sg)', pattern: "was / wasn't + V3", example: 'The app was created in 2019.', watchout: 'Singular subject + finished past time.' },
+        { id: 'pas-past-pl', label: 'Past Passive (pl)', pattern: "were / weren't + V3", example: 'Our trophies were won last year.', watchout: 'Plural subject + finished past time.' },
+        { id: 'pas-time', label: 'Time Signal Choice', pattern: 'every day/today → is/are | yesterday/in 1998 → was/were', example: 'The gym is cleaned every evening.', watchout: 'Check the time word before choosing tense!' },
+        { id: 'pas-by', label: '"by" + Agent', pattern: '... + V3 + by [person/group]', example: 'The mural was painted by students.', watchout: '"by ..." tells you WHO did the action.' }
+      ],
+      activities: [
+        {
+          id: 'pas-1', title: 'Activity 1', items: [
+            { id: 'pas1-1', text: 'This denim jacket {{blank}} in Türkiye every year.', prompt: 'make', type: 'select', answers: ['is made'], options: ['is made', 'are made', 'was made', 'is make'], rowId: 'pas-pres-sg', explanation: 'Singular subject ("This denim jacket") + "every year" → is made.', clues: [{ text: 'This denim jacket', type: 'subject', tip: 'Singular object receiving the action → is / was + V3.', rowId: 'pas-pres-sg' }, { text: 'every year', type: 'signal', tip: 'Regular fact/routine → Present Passive (is/are + V3).', rowId: 'pas-time' }] },
+            { id: 'pas1-2', text: 'Most smartphones {{blank}} from recycled metal today.', prompt: 'build', type: 'select', answers: ['are built'], options: ['are built', 'is built', 'were built', 'are builded'], rowId: 'pas-pres-pl', explanation: 'Plural subject ("Most smartphones") + "today" → are built.', clues: [{ text: 'Most smartphones', type: 'subject', tip: 'Plural subject → use are / were + V3.', rowId: 'pas-pres-pl' }, { text: 'today', type: 'signal', tip: 'Present time → Present Passive.', rowId: 'pas-time' }] },
+            { id: 'pas1-3', text: 'The old bridge {{blank}} in 1998.', prompt: 'build', type: 'select', answers: ['was built'], options: ['was built', 'is built', 'were built', 'was build'], rowId: 'pas-past-sg', explanation: 'Singular subject + "in 1998" → was built.', clues: [{ text: 'The old bridge', type: 'subject', tip: 'Singular subject → was + V3 for past.', rowId: 'pas-past-sg' }, { text: 'in 1998', type: 'signal', tip: 'Finished past year → Past Passive.', rowId: 'pas-time' }] },
+            { id: 'pas1-4', text: 'Our school mural {{blank}} by local artists last month.', prompt: 'paint', type: 'select', answers: ['was painted'], options: ['was painted', 'were painted', 'is painted', 'painted'], rowId: 'pas-by', explanation: '"by local artists" + "last month" + singular → was painted.', clues: [{ text: 'by local artists', type: 'cue', tip: '"by ..." names the doer, confirming you need the Passive!', rowId: 'pas-by' }, { text: 'last month', type: 'signal', tip: 'Finished past time → was/were + V3.', rowId: 'pas-time' }] },
+            { id: 'pas1-5', text: 'The classroom windows {{blank}} every Friday afternoon.', prompt: 'clean', type: 'input', answers: ['are cleaned'], rowId: 'pas-pres-pl', explanation: 'Plural subject + "every Friday" → are cleaned.', clues: [{ text: 'The classroom windows', type: 'subject', tip: 'Plural subject → are + V3.', rowId: 'pas-pres-pl' }, { text: 'every Friday', type: 'signal', tip: 'Routine → Present Passive.', rowId: 'pas-time' }] },
+            { id: 'pas1-6', text: 'Two hundred tickets {{blank}} in one hour yesterday!', prompt: 'sell', type: 'input', answers: ['were sold'], rowId: 'pas-past-pl', explanation: 'Plural subject + "yesterday" → were sold.', clues: [{ text: 'Two hundred tickets', type: 'subject', tip: 'Plural subject → were + V3.', rowId: 'pas-past-pl' }, { text: 'yesterday', type: 'signal', tip: 'Finished past time → Past Passive.', rowId: 'pas-time' }] }
+          ]
+        },
+        {
+          id: 'pas-2', title: 'Activity 2', items: [
+            { id: 'pas2-1', text: 'The first popular search engine {{blank}} in the late 1990s.', prompt: 'invent', type: 'select', answers: ['was invented'], options: ['was invented', 'is invented', 'were invented', 'invented'], rowId: 'pas-past-sg', explanation: 'Singular subject + past decade → was invented.', clues: [{ text: 'in the late 1990s', type: 'signal', tip: 'Finished past time → Past Passive (was/were + V3).', rowId: 'pas-time' }] },
+            { id: 'pas2-2', text: 'Fresh bagels {{blank}} at that corner shop every morning.', prompt: 'bake', type: 'select', answers: ['are baked'], options: ['are baked', 'is baked', 'were baked', 'are bake'], rowId: 'pas-pres-pl', explanation: 'Plural subject + "every morning" → are baked.', clues: [{ text: 'Fresh bagels', type: 'subject', tip: 'Plural subject → are + V3.', rowId: 'pas-pres-pl' }, { text: 'every morning', type: 'signal', tip: 'Daily routine → Present Passive.', rowId: 'pas-time' }] },
+            { id: 'pas2-3', text: 'The winning photo {{blank}} by a 15-year-old student last week.', prompt: 'take', type: 'select', answers: ['was taken'], options: ['was taken', 'was took', 'is taken', 'were taken'], rowId: 'pas-by', explanation: 'Singular subject + "by ..." + "last week" → was taken (V3 of take!).', clues: [{ text: 'by a 15-year-old student', type: 'cue', tip: '"by ..." shows who did the action → Passive (be + V3).', rowId: 'pas-by' }, { text: 'last week', type: 'signal', tip: 'Finished past time → was + V3.', rowId: 'pas-time' }] },
+            { id: 'pas2-4', text: 'The school hall {{blank}} on Sundays.', prompt: 'not / use', type: 'input', answers: ["isn't used", 'is not used'], rowId: 'pas-pres-sg', explanation: 'Singular + "on Sundays" + negative → isn\'t used.', clues: [{ text: 'The school hall', type: 'subject', tip: 'Singular subject → isn\'t + V3.', rowId: 'pas-pres-sg' }, { text: 'on Sundays', type: 'signal', tip: 'Weekly routine → Present Passive.', rowId: 'pas-time' }] },
+            { id: 'pas2-5', text: 'My headphones {{blank}} on the bus two days ago.', prompt: 'leave', type: 'input', answers: ['were left'], rowId: 'pas-past-pl', explanation: 'Plural ("My headphones") + "two days ago" → were left.', clues: [{ text: 'My headphones', type: 'subject', tip: 'Plural subject → were + V3 of "leave".', rowId: 'pas-past-pl' }, { text: 'two days ago', type: 'signal', tip: 'Past time → Past Passive.', rowId: 'pas-time' }] },
+            { id: 'pas2-6', text: 'English {{blank}} in many countries around the world.', prompt: 'speak', type: 'input', answers: ['is spoken'], rowId: 'pas-pres-sg', explanation: 'Uncountable/singular ("English") + general fact → is spoken.', clues: [{ text: 'English', type: 'subject', tip: 'Languages are singular → is + V3 of "speak".', rowId: 'pas-pres-sg' }] }
+          ]
+        },
+        {
+          id: 'pas-3', title: 'Activity 3', items: [
+            { id: 'pas3-1', text: 'All the club posters {{blank}} by Maya yesterday.', prompt: 'design', type: 'input', answers: ['were designed'], rowId: 'pas-past-pl', explanation: 'Plural subject + "yesterday" → were designed.', clues: [] },
+            { id: 'pas3-2', text: 'The Wi-Fi password {{blank}} every Monday morning.', prompt: 'change', type: 'input', answers: ['is changed'], rowId: 'pas-pres-sg', explanation: 'Singular subject + "every Monday morning" → is changed.', clues: [] },
+            { id: 'pas3-3', text: 'Those sneakers {{blank}} in the mall last night.', prompt: 'not / buy', type: 'input', answers: ["weren't bought", 'were not bought'], rowId: 'pas-past-pl', explanation: 'Plural + "last night" + negative → weren\'t bought.', clues: [] },
+            { id: 'pas3-4', text: 'Chocolate {{blank}} from roasted cacao beans.', prompt: 'make', type: 'input', answers: ['is made'], rowId: 'pas-pres-sg', explanation: 'General fact + singular/uncountable → is made.', clues: [] },
+            { id: 'pas3-5', text: 'The final goal {{blank}} in the 89th minute.', prompt: 'score', type: 'select', answers: ['was scored'], options: ['was scored', 'is scored', 'were scored', 'scored'], rowId: 'pas-past-sg', explanation: 'Singular + finished match moment → was scored.', clues: [] },
+            { id: 'pas3-6', text: 'New bike lanes {{blank}} in our city every summer.', prompt: 'open', type: 'select', answers: ['are opened'], options: ['are opened', 'is opened', 'were opened', 'open'], rowId: 'pas-pres-pl', explanation: 'Plural + "every summer" → are opened.', clues: [] }
+          ]
+        }
+      ]
+    });
+
+    /* 8. SECOND CONDITIONAL */
+    TOPICS_DATA.push({
+      id: 'second-conditional',
+      title: 'Second Conditional',
+      category: 'advanced',
+      level: 'B1',
+      icon: '🌈',
+      color: '#6366F1',
+      softBg: '#EEF2FF',
+      subtitle: 'Unreal, imaginary & hypothetical situations',
+      instruction: 'Complete each sentence using the Second Conditional.',
+      topicTip: 'Use the Second Conditional for imaginary or unlikely situations now/in the future: If + Past Simple, ... would + base verb (V1)!',
+      topicRowId: 'c2-if',
+      rules: [
+        { id: 'c2-if', label: 'If-clause (Condition)', pattern: 'If + subject + Past Simple (V2)', example: 'If I won the prize, ...', watchout: 'Uses Past Simple form for an unreal idea.' },
+        { id: 'c2-were', label: 'Special "be" rule', pattern: 'If I / he / she / it were ...', example: 'If I were you, I would rest.', watchout: '"were" is preferred in exams (was is informal).' },
+        { id: 'c2-main', label: 'Result clause', pattern: "would / wouldn't + base verb (V1)", example: '... I would travel to Japan.', watchout: 'Never put "would" inside the If-clause!' },
+        { id: 'c2-order', label: 'Clause order', pattern: 'Result + if + Past Simple (no comma)', example: 'I would adopt a dog if I had a yard.', watchout: 'Check which clause has "if" first.' },
+        { id: 'c2-neg', label: 'Negatives (−)', pattern: "If ... didn't + V1 | ... wouldn't + V1", example: "If it didn't rain, we'd skate.", watchout: 'Both halves use base verb after didn\'t/wouldn\'t.' }
+      ],
+      activities: [
+        {
+          id: 'c2-1', title: 'Activity 1', items: [
+            { id: 'c21-1', text: 'If I {{blank}} a million dollars, I would build a skatepark.', prompt: 'win', type: 'select', answers: ['won'], options: ['won', 'would win', 'win', 'will win'], rowId: 'c2-if', explanation: 'In the If-clause, use Past Simple → won. ("would build" is already in the result clause!)', clues: [{ text: 'If', type: 'cue', tip: 'Inside the "If" clause of the Second Conditional, use Past Simple (V2) — never "would"!', rowId: 'c2-if' }, { text: 'would build', type: 'signal', tip: 'The result clause has "would + V1", so the If-clause needs Past Simple.', rowId: 'c2-main' }] },
+            { id: 'c21-2', text: 'If we lived closer to the beach, we {{blank}} every day.', prompt: 'swim', type: 'select', answers: ['would swim', "'d swim"], options: ['would swim', 'swam', 'will swim', 'would swam'], rowId: 'c2-main', explanation: 'Result clause needs would + base verb → would swim.', clues: [{ text: 'lived', type: 'signal', tip: 'The If-clause already uses Past Simple ("lived"), so the result needs would + V1.', rowId: 'c2-main' }] },
+            { id: 'c21-3', text: 'If I {{blank}} you, I would back up my photos tonight.', prompt: 'be', type: 'select', answers: ['were', 'was'], options: ['were', 'am', 'would be', 'will be'], rowId: 'c2-were', explanation: 'For advice ("If I were you"), "were" is the preferred exam form.', clues: [{ text: 'If I', type: 'cue', tip: 'Special Second Conditional rule: use "were" for all subjects in advice like "If I were you".', rowId: 'c2-were' }] },
+            { id: 'c21-4', text: 'Mia {{blank}} a taxi if she had a bike.', prompt: 'not / take', type: 'select', answers: ["wouldn't take", 'would not take'], options: ["wouldn't take", "didn't take", "won't take", "wouldn't took"], rowId: 'c2-neg', explanation: 'Result clause (no "if") takes wouldn\'t + base verb → wouldn\'t take.', clues: [{ text: 'had', type: 'signal', tip: 'The If-clause has Past Simple ("had"), so this result clause needs wouldn\'t + V1.', rowId: 'c2-order' }] },
+            { id: 'c21-5', text: 'If my phone {{blank}} so slow, I would edit videos on it.', prompt: 'not / be', type: 'input', answers: ["weren't", 'were not', "wasn't", 'was not'], rowId: 'c2-were', explanation: 'If-clause with "be" negative prefers weren\'t (also accepts wasn\'t).', clues: [{ text: 'If', type: 'cue', tip: 'If-clause needs Past Simple of "be" (weren\'t is preferred in exams).', rowId: 'c2-were' }, { text: 'would edit', type: 'signal', tip: 'Result clause has "would + V1".', rowId: 'c2-main' }] },
+            { id: 'c21-6', text: 'We would adopt a rescue cat if our apartment {{blank}} bigger.', prompt: 'be', type: 'input', answers: ['were', 'was'], rowId: 'c2-were', explanation: 'If-clause prefers "were" (also accepts "was").', clues: [{ text: 'would adopt', type: 'signal', tip: 'Result has "would + V1", so the If-clause needs Past Simple.', rowId: 'c2-order' }] }
+          ]
+        },
+        {
+          id: 'c2-2', title: 'Activity 2', items: [
+            { id: 'c22-1', text: 'If he {{blank}} more free time, he would learn Japanese.', prompt: 'have', type: 'select', answers: ['had'], options: ['had', 'would have', 'has', 'will have'], rowId: 'c2-if', explanation: 'If-clause uses Past Simple → had.', clues: [{ text: 'If', type: 'cue', tip: 'Use Past Simple inside the If-clause.', rowId: 'c2-if' }, { text: 'would learn', type: 'signal', tip: 'Result clause already has "would + V1".', rowId: 'c2-main' }] },
+            { id: 'c22-2', text: 'I {{blank}} to that concert if the tickets weren’t so expensive.', prompt: 'go', type: 'select', answers: ['would go', "'d go"], options: ['would go', 'went', 'will go', 'would went'], rowId: 'c2-main', explanation: 'Result clause needs would + base verb → would go.', clues: [{ text: 'weren’t', type: 'signal', tip: 'The If-clause has Past Simple, so use would + V1 here.', rowId: 'c2-main' }] },
+            { id: 'c22-3', text: 'If we {{blank}} to set an alarm, we would miss the bus.', prompt: 'forget', type: 'select', answers: ['forgot'], options: ['forgot', 'would forget', 'forget', 'will forget'], rowId: 'c2-if', explanation: 'If-clause uses Past Simple (V2) → forgot.', clues: [{ text: 'If', type: 'cue', tip: 'Past Simple form of "forget" goes in the If-clause.', rowId: 'c2-if' }] },
+            { id: 'c22-4', text: 'They would play outside if it {{blank}} raining.', prompt: 'not / be', type: 'input', answers: ["weren't", 'were not', "wasn't", 'was not'], rowId: 'c2-were', explanation: 'If-clause negative prefers weren\'t (also accepts wasn\'t).', clues: [{ text: 'would play', type: 'signal', tip: 'Result has "would + V1" — fill the If-clause with Past Simple of "be".', rowId: 'c2-were' }] },
+            { id: 'c22-5', text: 'If I knew his username, I {{blank}} him right away.', prompt: 'follow', type: 'input', answers: ['would follow', "'d follow"], rowId: 'c2-main', explanation: 'Result clause needs would + base verb → would follow.', clues: [{ text: 'knew', type: 'signal', tip: 'If-clause has Past Simple ("knew"), so use would + V1.', rowId: 'c2-main' }] },
+            { id: 'c22-6', text: 'If it {{blank}} so much, I would bike to school.', prompt: 'not / rain', type: 'input', answers: ["didn't rain", 'did not rain'], rowId: 'c2-neg', explanation: 'If-clause negative uses didn\'t + base verb → didn\'t rain.', clues: [{ text: 'If', type: 'cue', tip: 'Negative Past Simple in the If-clause: didn\'t + V1.', rowId: 'c2-neg' }] }
+          ]
+        },
+        {
+          id: 'c2-3', title: 'Activity 3', items: [
+            { id: 'c23-1', text: 'If Leo {{blank}} the guitar better, he would join our band.', prompt: 'play', type: 'input', answers: ['played'], rowId: 'c2-if', explanation: 'If-clause uses Past Simple → played.', clues: [] },
+            { id: 'c23-2', text: 'She {{blank}} that shirt if it were cheaper.', prompt: 'buy', type: 'input', answers: ['would buy', "'d buy"], rowId: 'c2-main', explanation: 'Result clause uses would + V1 → would buy.', clues: [] },
+            { id: 'c23-3', text: 'I {{blank}} late if I lived next to the school.', prompt: 'not / be', type: 'input', answers: ["wouldn't be", 'would not be'], rowId: 'c2-neg', explanation: 'Result clause negative uses wouldn\'t + V1 → wouldn\'t be.', clues: [] },
+            { id: 'c23-4', text: 'If they {{blank}} a faster laptop, they would edit 4K video.', prompt: 'own', type: 'input', answers: ['owned'], rowId: 'c2-if', explanation: 'If-clause uses Past Simple → owned.', clues: [] },
+            { id: 'c23-5', text: 'We would visit Seoul if we {{blank}} enough money.', prompt: 'save', type: 'select', answers: ['saved'], options: ['saved', 'would save', 'save', 'will save'], rowId: 'c2-if', explanation: 'If-clause uses Past Simple → saved.', clues: [] },
+            { id: 'c23-6', text: 'If I {{blank}} you, I would practice ten minutes a day.', prompt: 'be', type: 'select', answers: ['were', 'was'], options: ['were', 'am', 'would be', 'will be'], rowId: 'c2-were', explanation: 'Preferred advice form: If I were you.', clues: [] }
+          ]
+        }
+      ]
+    });
+
+    /* =====================================================================
+       APPLICATION STATE
+       ===================================================================== */
+    const state = {
+      view: 'home', // 'home' | 'activity'
+      filter: 'all', // 'all' | 'present' | 'past' | 'advanced'
+      topicId: null,
+      activityId: null,
+      answers: {}, // { [itemId]: string }
+      submitted: false,
+      unansweredWarn: false,
+      progress: loadProgress(),
+      custom: loadCustomData(),
+      tooltip: null, // { anchorEl, category, word, tip, rowId, topicId }
+      chartModal: null, // { topicId, rowId }
+      editorOpen: false,
+      editorTab: 'sentence', // 'sentence' | 'manage' | 'backup'
+      editingSentenceId: null,
+      editorDraft: null
+    };
+
+    /* Merge built-in topics with custom teacher activities & sentences */
+    function getAllTopics() {
+      return TOPICS_DATA.map(topic => {
+        const acts = topic.activities.map(act => {
+          const extra = state.custom.extraSentences.filter(
+            s => s.topicId === topic.id && s.activityId === act.id
+          );
+          return {
+            id: act.id,
+            title: act.title,
+            isCustom: false,
+            items: act.items.concat(extra)
+          };
+        });
+        const extraActs = state.custom.extraActivities
+          .filter(a => a.topicId === topic.id)
+          .map(a => ({
+            id: a.id,
+            title: a.title,
+            isCustom: true,
+            items: state.custom.extraSentences.filter(
+              s => s.topicId === topic.id && s.activityId === a.id
+            )
+          }));
+        return {
+          ...topic,
+          activities: acts.concat(extraActs)
+        };
+      });
+    }
+
+    function getTopic(topicId) {
+      return getAllTopics().find(t => t.id === topicId) || getAllTopics()[0];
+    }
+
+    function getActivityProgress(topicId, activityId) {
+      return (state.progress[topicId] && state.progress[topicId][activityId]) || null;
+    }
+
+    function getTotalStats() {
+      const topics = getAllTopics();
+      let totalActs = 0;
+      let doneActs = 0;
+      let totalStars = 0;
+      topics.forEach(t => {
+        t.activities.forEach(a => {
+          if (a.items.length === 0) return;
+          totalActs++;
+          const p = getActivityProgress(t.id, a.id);
+          if (p && p.completed) {
+            doneActs++;
+            totalStars += p.stars || 0;
+          }
+        });
+      });
+      return { totalActs, doneActs, totalStars };
+    }
+
+    function updateHeaderStats() {
+      const { totalActs, doneActs, totalStars } = getTotalStats();
+      document.getElementById('stat-activities').textContent = `${doneActs} / ${totalActs}`;
+      document.getElementById('stat-stars').textContent = `${totalStars} Stars`;
+    }
+
+    /* =====================================================================
+       TOAST & CONFIRM MODAL
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg, type = 'default') {
+      const layer = document.getElementById('toast-layer');
+      layer.innerHTML = `<div class="toast ${type}">${escapeHtml(msg)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { layer.innerHTML = ''; }, 2800);
+    }
+
+    function openConfirm(title, message, confirmLabel, onConfirm) {
+      const layer = document.getElementById('modal-layer');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-panel narrow" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div class="modal-header">
+            <h3 id="confirm-title">${escapeHtml(title)}</h3>
+          </div>
+          <div class="modal-body">
+            <p style="margin:0 0 18px;font-weight:600;color:#475569;">${escapeHtml(message)}</p>
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" data-cancel>Cancel</button>
+              <button type="button" class="btn btn-danger btn-sm" data-ok>${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap || e.target.closest('[data-cancel]')) wrap.remove();
+        if (e.target.closest('[data-ok]')) {
+          wrap.remove();
+          onConfirm();
+        }
+      });
+      layer.appendChild(wrap);
+    }
+
+    /* =====================================================================
+       CONFETTI ANIMATION (100% SCORE)
+       ===================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#0EA5E9', '#8B5CF6'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 5 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.15 + Math.random() * 0.3
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 140) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =====================================================================
+       CLUE HIGHLIGHTER ENGINE (NON-OVERLAPPING EXACT SUBSTRING MATCH)
+       ===================================================================== */
+    function renderHighlightedText(text, clues, isGuided, topicId) {
+      if (!isGuided || !clues || clues.length === 0) {
+        return escapeHtml(text);
+      }
+      const matches = [];
+      clues.forEach(clue => {
+        if (!clue || !clue.text) return;
+        const idx = text.indexOf(clue.text);
+        if (idx === -1) return;
+        const end = idx + clue.text.length;
+        const overlaps = matches.some(m => !(end <= m.start || idx >= m.end));
+        if (!overlaps) {
+          matches.push({ start: idx, end, clue });
+        }
+      });
+      if (matches.length === 0) return escapeHtml(text);
+      matches.sort((a, b) => a.start - b.start);
+
+      let out = '';
+      let cursor = 0;
+      matches.forEach(m => {
+        if (m.start > cursor) out += escapeHtml(text.slice(cursor, m.start));
+        const cls = ['subject', 'signal', 'cue', 'topic'].includes(m.clue.type) ? m.clue.type : 'cue';
+        out += `<button type="button" class="hl hl-${cls}" data-hl="1" data-hl-type="${escapeHtml(cls)}" data-hl-word="${escapeHtml(m.clue.text)}" data-hl-tip="${escapeHtml(m.clue.tip || '')}" data-hl-row="${escapeHtml(m.clue.rowId || '')}" data-hl-topic="${escapeHtml(topicId)}">${escapeHtml(m.clue.text)}</button>`;
+        cursor = m.end;
+      });
+      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    /* =====================================================================
+       QUICK-HINT TOOLTIP POPOVER
+       ===================================================================== */
+    const CATEGORY_LABELS = {
+      topic: 'Grammar Topic',
+      subject: 'Subject Clue',
+      signal: 'Time Signal',
+      cue: 'Trigger Word'
+    };
+
+    function closeTooltip() {
+      state.tooltip = null;
+      document.getElementById('tooltip-layer').innerHTML = '';
+    }
+
+    function openTooltip(anchorEl, data) {
+      closeTooltip();
+      state.tooltip = data;
+      const layer = document.getElementById('tooltip-layer');
+      const pop = document.createElement('div');
+      pop.className = 'tooltip-popover';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Quick Grammar Hint');
+      const badgeLabel = CATEGORY_LABELS[data.category] || 'Grammar Clue';
+      pop.innerHTML = `
+        <div class="tooltip-header">
+          <span class="tooltip-badge ${escapeHtml(data.category)}">${escapeHtml(badgeLabel)}</span>
+          <button type="button" class="tooltip-close" id="tt-close" aria-label="Close hint">×</button>
+        </div>
+        <div class="tooltip-word">“${escapeHtml(data.word)}”</div>
+        <p class="tooltip-tip">${escapeHtml(data.tip || 'Open the rule chart to check which verb form matches this clue.')}</p>
+        <button type="button" class="btn btn-primary btn-sm tooltip-cta" id="tt-open-chart">Open Full Rule Chart →</button>
+      `;
+      layer.appendChild(pop);
+
+      // Position smartly near anchorEl on desktop/tablet; mobile (<640px) uses CSS bottom sheet
+      if (window.innerWidth >= 640 && anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - popRect.width - 12));
+        let top = rect.bottom + 10;
+        if (top + popRect.height > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - popRect.height - 10);
+        }
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      }
+
+      pop.querySelector('#tt-close').addEventListener('click', closeTooltip);
+      pop.querySelector('#tt-open-chart').addEventListener('click', () => {
+        const { topicId, rowId } = data;
+        closeTooltip();
+        openRuleChartModal(topicId, rowId);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const hlBtn = e.target.closest('[data-hl="1"]');
+      if (hlBtn) {
+        e.stopPropagation();
+        openTooltip(hlBtn, {
+          category: hlBtn.dataset.hlType,
+          word: hlBtn.dataset.hlWord,
+          tip: hlBtn.dataset.hlTip,
+          rowId: hlBtn.dataset.hlRow,
+          topicId: hlBtn.dataset.hlTopic
+        });
+        return;
+      }
+      if (state.tooltip && !e.target.closest('.tooltip-popover')) {
+        closeTooltip();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.tooltip) closeTooltip();
+        else if (document.getElementById('modal-layer').children.length > 0) {
+          document.getElementById('modal-layer').innerHTML = '';
+          state.chartModal = null;
+          state.editorOpen = false;
+        }
+      }
+    });
+
+    /* =====================================================================
+       FULL RULE CHART MODAL (WITH SPOTLIGHTED ROW)
+       ===================================================================== */
+    function openRuleChartModal(topicId, spotlightRowId = null) {
+      state.chartModal = { topicId, rowId: spotlightRowId };
+      renderRuleChartModal();
+    }
+
+    function renderRuleChartModal() {
+      if (!state.chartModal) return;
+      const topics = getAllTopics();
+      const topic = getTopic(state.chartModal.topicId);
+      const spotlight = state.chartModal.rowId;
+      const layer = document.getElementById('modal-layer');
+      layer.innerHTML = '';
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(topic.title)} Rule Chart">
+          <div class="modal-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="chart-back-btn">← Back${state.view === 'activity' ? ' to Activity' : ''}</button>
+              <h3>${escapeHtml(topic.icon)} ${escapeHtml(topic.title)} Rules</h3>
+            </div>
+            <button type="button" class="tooltip-close" id="chart-close-btn" aria-label="Close chart">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="chart-topic-tabs">
+              ${topics.map(t => `<button type="button" class="chart-tab ${t.id === topic.id ? 'active' : ''}" data-chart-topic="${escapeHtml(t.id)}">${escapeHtml(t.title)}</button>`).join('')}
+            </div>
+            <div class="rule-table-wrap">
+              <table class="rule-table">
+                <thead>
+                  <tr>
+                    <th>Use / Subject</th>
+                    <th>Pattern / Form</th>
+                    <th>Example</th>
+                    <th>Watch Out!</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${topic.rules.map(r => {
+                    const isSpot = spotlight && r.id === spotlight;
+                    return `
+                      <tr id="rule-row-${escapeHtml(r.id)}" class="${isSpot ? 'spotlight' : ''}">
+                        <td>
+                          ${isSpot ? '<span class="spotlight-badge">★ Check this row</span><br>' : ''}
+                          <strong>${escapeHtml(r.label)}</strong>
+                        </td>
+                        <td><span class="rule-pattern">${escapeHtml(r.pattern)}</span></td>
+                        <td>${escapeHtml(r.example)}</td>
+                        <td style="color:#475569;">${escapeHtml(r.watchout)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop || e.target.closest('#chart-back-btn') || e.target.closest('#chart-close-btn')) {
+          backdrop.remove();
+          state.chartModal = null;
+          return;
+        }
+        const tab = e.target.closest('[data-chart-topic]');
+        if (tab) {
+          state.chartModal = { topicId: tab.dataset.chartTopic, rowId: null };
+          renderRuleChartModal();
+        }
+      });
+
+      layer.appendChild(backdrop);
+
+      if (spotlight) {
+        setTimeout(() => {
+          const rowEl = document.getElementById(`rule-row-${spotlight}`);
+          if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+    }
+
+    /* =====================================================================
+       RENDER HOME / TOPIC HUB
+       ===================================================================== */
+    function renderHome() {
+      const root = document.getElementById('app-root');
+      const allTopics = getAllTopics();
+      const filtered = state.filter === 'all' ? allTopics : allTopics.filter(t => t.category === state.filter);
+
+      root.innerHTML = `
+        <section class="hero-strip">
+          <div class="hero-copy">
+            <h1>Spot the clues. Master the grammar.</h1>
+            <p>Practice 8 essential A2–B1 topics with smart color clues on your first two activities — then prove your skills solo on Activity 3+!</p>
+          </div>
+          <div class="method-steps" aria-label="How GrammarSpot works">
+            <span class="step-badge"><span class="step-num">1</span> Spot clues (Act 1 &amp; 2)</span>
+            <span class="step-arrow">→</span>
+            <span class="step-badge"><span class="step-num">2</span> Tap for hints &amp; rules</span>
+            <span class="step-arrow">→</span>
+            <span class="step-badge"><span class="step-num">3</span> Go solo (Act 3+)</span>
+          </div>
+        </section>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter grammar topics">
+          <button type="button" class="filter-tab ${state.filter === 'all' ? 'active' : ''}" data-filter="all">All (${allTopics.length})</button>
+          <button type="button" class="filter-tab ${state.filter === 'present' ? 'active' : ''}" data-filter="present">Present Tenses</button>
+          <button type="button" class="filter-tab ${state.filter === 'past' ? 'active' : ''}" data-filter="past">Past &amp; Perfect</button>
+          <button type="button" class="filter-tab ${state.filter === 'advanced' ? 'active' : ''}" data-filter="advanced">Passive &amp; Conditional</button>
+        </div>
+
+        <section class="topics-grid">
+          ${filtered.map(t => {
+            const validActs = t.activities.filter(a => a.items.length > 0);
+            const doneCount = validActs.filter(a => {
+              const p = getActivityProgress(t.id, a.id);
+              return p && p.completed;
+            }).length;
+            const pct = validActs.length ? Math.round((doneCount / validActs.length) * 100) : 0;
+
+            return `
+              <article class="topic-card">
+                <div class="topic-stripe" style="background:${escapeHtml(t.color)};"></div>
+                <div class="topic-card-body">
+                  <div class="topic-top">
+                    <div class="topic-icon-title">
+                      <div class="topic-icon" style="background:${escapeHtml(t.softBg)};">${escapeHtml(t.icon)}</div>
+                      <div>
+                        <h2 class="topic-title">${escapeHtml(t.title)}</h2>
+                        <div class="topic-sub">${escapeHtml(t.level)} • ${escapeHtml(t.subtitle)}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="rules-chip-btn" data-open-rules="${escapeHtml(t.id)}">Rules</button>
+                  </div>
+
+                  <div class="topic-act-pills">
+                    ${t.activities.map((a, idx) => {
+                      const p = getActivityProgress(t.id, a.id);
+                      const isDone = p && p.completed;
+                      const isGuided = idx < 2;
+                      return `
+                        <button type="button" class="act-pill ${isDone ? 'done' : ''}" data-start-topic="${escapeHtml(t.id)}" data-start-act="${escapeHtml(a.id)}" title="${isGuided ? 'Guided mode (highlights ON)' : 'Independent mode (no clues)'}">
+                          <span class="mode-dot ${isGuided ? 'guided' : 'solo'}"></span>
+                          <span>${escapeHtml(a.title.replace('Activity ', 'Act '))}</span>
+                          ${isDone ? `<span>✓</span>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="topic-progress">
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                    <span class="progress-label">${doneCount} / ${validActs.length} done</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+      root.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderHome();
+        });
+      });
+      root.querySelectorAll('[data-open-rules]').forEach(btn => {
+        btn.addEventListener('click', () => openRuleChartModal(btn.dataset.openRules, null));
+      });
+      root.querySelectorAll('[data-start-topic]').forEach(btn => {
+        btn.addEventListener('click', () => startActivity(btn.dataset.startTopic, btn.dataset.startAct));
+      });
+    }
+
+    /* =====================================================================
+       RENDER ACTIVITY VIEW
+       ===================================================================== */
+    function startActivity(topicId, activityId) {
+      closeTooltip();
+      const topic = getTopic(topicId);
+      const act = topic.activities.find(a => a.id === activityId) || topic.activities[0];
+      state.view = 'activity';
+      state.topicId = topic.id;
+      state.activityId = act.id;
+      state.answers = {};
+      state.submitted = false;
+      state.unansweredWarn = false;
+      window.location.hash = `topic=${encodeURIComponent(topic.id)}`;
+      renderActivity();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkItemCorrect(item, rawVal) {
+      const userNorm = normalizeAnswer(rawVal);
+      if (!userNorm) return false;
+      return item.answers.some(ans => normalizeAnswer(ans) === userNorm);
+    }
+
+    function renderActivity() {
+      const root = document.getElementById('app-root');
+      const topic = getTopic(state.topicId);
+      const actIndex = Math.max(0, topic.activities.findIndex(a => a.id === state.activityId));
+      const act = topic.activities[actIndex] || topic.activities[0];
+      // STRICT SCAFFOLDING RULE: Highlights ONLY on Activity 1 & Activity 2 (index 0 & 1)
+      const isGuided = actIndex < 2;
+
+      const answeredCount = act.items.filter(it => normalizeAnswer(state.answers[it.id]).length > 0).length;
+      const totalCount = act.items.length;
+
+      let score = 0;
+      let pct = 0;
+      let stars = 0;
+      if (state.submitted) {
+        score = act.items.filter(it => checkItemCorrect(it, state.answers[it.id])).length;
+        pct = totalCount ? Math.round((score / totalCount) * 100) : 0;
+        stars = pct === 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+      }
+
+      const instructionHtml = isGuided
+        ? renderHighlightedText(topic.instruction, [{
+            text: topic.title,
+            type: 'topic',
+            tip: topic.topicTip,
+            rowId: topic.topicRowId
+          }], true, topic.id)
+        : escapeHtml(topic.instruction);
+
+      root.innerHTML = `
+        <div class="activity-topbar">
+          <button type="button" class="btn btn-secondary btn-sm" id="back-home-btn">← Back to Topics</button>
+          <div class="act-switcher">
+            ${topic.activities.map((a, idx) => {
+              const p = getActivityProgress(topic.id, a.id);
+              const isDone = p && p.completed;
+              return `
+                <button type="button" class="act-tab ${a.id === act.id ? 'active' : ''} ${isDone ? 'completed' : ''}" data-switch-act="${escapeHtml(a.id)}">
+                  <span>${escapeHtml(a.title.replace('Activity ', 'Act '))}</span>
+                  <span style="opacity:0.8;font-size:11px;">${idx < 2 ? 'Guided' : 'Solo'}</span>
+                  ${isDone ? '<span>✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <section class="instruction-card">
+          <div class="instruction-meta">
+            <div class="instruction-title-row">
+              <h2>${escapeHtml(topic.icon)} ${escapeHtml(topic.title)} — ${escapeHtml(act.title)}</h2>
+              <span class="mode-badge ${isGuided ? 'guided' : 'solo'}">
+                ${isGuided ? '💡 Guided Mode • Highlights ON' : '🎯 Independent Mode • No Clues'}
+              </span>
+            </div>
+            <button type="button" class="rules-chip-btn" id="open-act-chart">Rule Chart</button>
+          </div>
+          <p class="instruction-text">${instructionHtml}</p>
+        </section>
+
+        ${isGuided ? `
+          <div class="clue-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--hl-topic-bg);border-color:var(--hl-topic-line);"></span>Grammar Topic</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--hl-subject-bg);border-color:var(--hl-subject-line);"></span>Subject / Who</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--hl-signal-bg);border-color:var(--hl-signal-line);"></span>Time / Signal</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--hl-cue-bg);border-color:var(--hl-cue-line);"></span>Trigger / Cue</span>
+            <span style="margin-left:auto;">Tap any highlighted word for a quick hint!</span>
+          </div>
+        ` : ''}
+
+        ${state.submitted ? `
+          <section class="results-banner ${pct === 100 ? 'perfect' : ''}">
+            <div class="results-left">
+              <div class="score-ring">${score}/${totalCount}</div>
+              <div>
+                <div class="results-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+                <div class="results-msg">${pct === 100 ? 'Flawless run!' : pct >= 80 ? 'Awesome work!' : pct >= 50 ? 'Nice progress!' : 'Keep practicing — check the rules below!'}</div>
+                <div class="results-sub">You scored ${pct}% on ${escapeHtml(act.title)} (${isGuided ? 'Guided' : 'Independent Mode'}).</div>
+              </div>
+            </div>
+            <div class="results-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="retry-act-btn">Try Again</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="results-home-btn">Back to Topics</button>
+              ${actIndex < topic.activities.length - 1 ? `<button type="button" class="btn btn-primary btn-sm" id="next-act-btn">Next Activity →</button>` : ''}
+            </div>
+          </section>
+        ` : ''}
+
+        <section class="sentences-list">
+          ${act.items.length === 0 ? `
+            <div class="editor-card" style="text-align:center;color:var(--muted);font-weight:700;">
+              No sentences in this custom activity yet. Open the <strong>Teacher Editor</strong> to add some!
+            </div>
+          ` : act.items.map((item, idx) => {
+            const val = (state.answers[item.id] !== undefined && state.answers[item.id] !== null) ? state.answers[item.id] : '';
+            const isCorrect = state.submitted && checkItemCorrect(item, val);
+            const isWrong = state.submitted && !isCorrect;
+            const parts = String(item.text).split('{{blank}}');
+
+            let blankControl = '';
+            const disabledAttr = state.submitted ? 'disabled' : '';
+            if (item.type === 'select' && Array.isArray(item.options) && item.options.length > 0) {
+              const shuffled = shuffleCopy(item.options, item.id);
+              blankControl = `
+                <select class="blank-select ${isCorrect ? 'correct' : isWrong ? 'wrong' : ''}" data-item-id="${escapeHtml(item.id)}" aria-label="Answer for question ${idx + 1}" ${disabledAttr}>
+                  <option value="">Choose...</option>
+                  ${shuffled.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                </select>
+              `;
+            } else {
+              blankControl = `<input type="text" class="blank-input ${isCorrect ? 'correct' : isWrong ? 'wrong' : ''}" data-item-id="${escapeHtml(item.id)}" value="${escapeHtml(val)}" placeholder="type verb..." autocomplete="off" spellcheck="false" aria-label="Answer for question ${idx + 1}" ${disabledAttr}>`;
+            }
+
+            const promptTag = item.prompt ? `<span class="verb-prompt">(${escapeHtml(item.prompt)})</span>` : '';
+            const renderedLine = parts.length >= 2
+              ? `${renderHighlightedText(parts[0], item.clues, isGuided, topic.id)}${blankControl}${promptTag}${renderHighlightedText(parts.slice(1).join('{{blank}}'), item.clues, isGuided, topic.id)}`
+              : `${renderHighlightedText(item.text, item.clues, isGuided, topic.id)} ${blankControl}${promptTag}`;
+
+            return `
+              <article class="sentence-card ${isCorrect ? 'is-correct' : isWrong ? 'is-wrong' : ''}" id="card-${escapeHtml(item.id)}">
+                <div class="q-num">${isCorrect ? '✓' : isWrong ? '×' : idx + 1}</div>
+                <div class="q-body">
+                  <div class="q-line">${renderedLine}</div>
+                  ${isCorrect ? `
+                    <div class="feedback-box ok">
+                      <span>✓ Spot on!</span>
+                    </div>
+                  ` : ''}
+                  ${isWrong ? `
+                    <div class="feedback-box bad">
+                      <div>
+                        <div class="feedback-answer-line">
+                          <span>Answer:</span>
+                          <span class="correct-ans-pill">${escapeHtml(item.answers[0])}</span>
+                        </div>
+                        <div class="feedback-exp">${escapeHtml(item.explanation || 'Check the rule chart to see which form fits this sentence.')}</div>
+                      </div>
+                      <button type="button" class="chart-link-btn" data-wrong-chart-topic="${escapeHtml(topic.id)}" data-wrong-chart-row="${escapeHtml(item.rowId || topic.topicRowId)}">Check the rule chart →</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </section>
+
+        ${(!state.submitted && act.items.length > 0) ? `
+          ${state.unansweredWarn ? `
+            <div class="unanswered-warning">
+              <span>⚠️ You still have ${totalCount - answeredCount} unanswered blank${totalCount - answeredCount === 1 ? '' : 's'}.</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="submit-anyway-btn">Submit anyway</button>
+            </div>
+          ` : ''}
+          <div class="submit-bar">
+            <span class="submit-status" id="answered-counter">${answeredCount} / ${totalCount} answered</span>
+            <button type="button" class="btn btn-primary" id="check-answers-btn">Check My Answers</button>
+          </div>
+        ` : ''}
+      `;
+
+      // Bind navigation
+      document.getElementById('back-home-btn').addEventListener('click', goHome);
+      document.getElementById('open-act-chart').addEventListener('click', () => openRuleChartModal(topic.id, null));
+      root.querySelectorAll('[data-switch-act]').forEach(btn => {
+        btn.addEventListener('click', () => startActivity(topic.id, btn.dataset.switchAct));
+      });
+
+      // Bind inputs & selects
+      root.querySelectorAll('[data-item-id]').forEach(el => {
+        const updateCounter = () => {
+          const counter = document.getElementById('answered-counter');
+          if (counter) {
+            const c = act.items.filter(it => normalizeAnswer(state.answers[it.id]).length > 0).length;
+            counter.textContent = `${c} / ${totalCount} answered`;
+          }
+        };
+        if (el.tagName === 'SELECT') {
+          el.addEventListener('change', () => {
+            state.answers[el.dataset.itemId] = el.value;
+            el.closest('.sentence-card').classList.remove('needs-attention');
+            updateCounter();
+          });
+        } else {
+          el.addEventListener('input', () => {
+            state.answers[el.dataset.itemId] = el.value;
+            el.closest('.sentence-card').classList.remove('needs-attention');
+            updateCounter();
+          });
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const fields = Array.from(root.querySelectorAll('[data-item-id]'));
+              const cur = fields.indexOf(el);
+              if (cur >= 0 && cur < fields.length - 1) fields[cur + 1].focus();
+            }
+          });
+        }
+      });
+
+      // Submit handler
+      const checkBtn = document.getElementById('check-answers-btn');
+      if (checkBtn) {
+        checkBtn.addEventListener('click', () => {
+          const firstEmpty = act.items.find(it => normalizeAnswer(state.answers[it.id]).length === 0);
+          if (firstEmpty) {
+            state.unansweredWarn = true;
+            renderActivity();
+            const card = document.getElementById(`card-${firstEmpty.id}`);
+            if (card) {
+              card.classList.add('needs-attention');
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+          }
+          finalizeSubmission(topic, act);
+        });
+      }
+
+      const submitAnyway = document.getElementById('submit-anyway-btn');
+      if (submitAnyway) {
+        submitAnyway.addEventListener('click', () => finalizeSubmission(topic, act));
+      }
+
+      // Post-submit buttons
+      const retryBtn = document.getElementById('retry-act-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          state.answers = {};
+          state.submitted = false;
+          state.unansweredWarn = false;
+          renderActivity();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      const resHomeBtn = document.getElementById('results-home-btn');
+      if (resHomeBtn) resHomeBtn.addEventListener('click', goHome);
+      const nextBtn = document.getElementById('next-act-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => startActivity(topic.id, topic.activities[actIndex + 1].id));
+      }
+
+      // Wrong answer rule chart links
+      root.querySelectorAll('[data-wrong-chart-topic]').forEach(btn => {
+        btn.addEventListener('click', () => openRuleChartModal(btn.dataset.wrongChartTopic, btn.dataset.wrongChartRow));
+      });
+    }
+
+    function finalizeSubmission(topic, act) {
+      state.submitted = true;
+      state.unansweredWarn = false;
+      const total = act.items.length;
+      const score = act.items.filter(it => checkItemCorrect(it, state.answers[it.id])).length;
+      const pct = total ? Math.round((score / total) * 100) : 0;
+      const stars = pct === 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+
+      if (!state.progress[topic.id]) state.progress[topic.id] = {};
+      const prev = state.progress[topic.id][act.id];
+      state.progress[topic.id][act.id] = {
+        completed: true,
+        bestScore: prev ? Math.max(prev.bestScore, score) : score,
+        total,
+        stars: prev ? Math.max(prev.stars, stars) : stars
+      };
+      saveProgress();
+      updateHeaderStats();
+      renderActivity();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pct === 100) launchConfetti();
+    }
+
+    function goHome() {
+      closeTooltip();
+      state.view = 'home';
+      state.submitted = false;
+      state.unansweredWarn = false;
+      window.location.hash = '';
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       TEACHER EDITOR (3 TABS: ADD/EDIT SENTENCE, MANAGE, BACKUP & SHARE)
+       ===================================================================== */
+    function initEditorDraft(sentence = null) {
+      if (sentence) {
+        state.editingSentenceId = sentence.id;
+        state.editorDraft = {
+          topicId: sentence.topicId,
+          activityId: sentence.activityId,
+          text: sentence.text,
+          prompt: sentence.prompt || '',
+          type: sentence.type || 'input',
+          answersStr: (sentence.answers || []).join(', '),
+          distractorsStr: (sentence.options || []).filter(o => o !== (sentence.answers || [])[0]).join(', '),
+          explanation: sentence.explanation || '',
+          rowId: sentence.rowId || '',
+          clues: (sentence.clues || []).map(c => ({ ...c }))
+        };
+      } else {
+        state.editingSentenceId = null;
+        const defaultTopic = getTopic(state.topicId || TOPICS_DATA[0].id);
+        state.editorDraft = {
+          topicId: defaultTopic.id,
+          activityId: defaultTopic.activities[0].id,
+          text: '',
+          prompt: '',
+          type: 'input',
+          answersStr: '',
+          distractorsStr: '',
+          explanation: '',
+          rowId: defaultTopic.rules[0].id,
+          clues: []
+        };
+      }
+    }
+
+    function openTeacherEditor(tab = 'sentence', sentenceToEdit = null) {
+      closeTooltip();
+      state.editorOpen = true;
+      state.editorTab = tab;
+      if (!state.editorDraft || sentenceToEdit) initEditorDraft(sentenceToEdit);
+      renderTeacherEditor();
+    }
+
+    function renderTeacherEditor() {
+      const layer = document.getElementById('modal-layer');
+      layer.innerHTML = '';
+      const topics = getAllTopics();
+      const draft = state.editorDraft;
+      const selTopic = getTopic(draft.topicId);
+      const actIndex = selTopic.activities.findIndex(a => a.id === draft.activityId);
+      const isGuidedAct = actIndex >= 0 && actIndex < 2;
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Teacher Editor">
+          <div class="modal-header">
+            <h3>✏️ Teacher Editor</h3>
+            <button type="button" class="tooltip-close" id="ed-close-btn" aria-label="Close Teacher Editor">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="editor-tabs">
+              <button type="button" class="filter-tab ${state.editorTab === 'sentence' ? 'active' : ''}" data-ed-tab="sentence">${state.editingSentenceId ? 'Edit Sentence' : 'Add Sentence'}</button>
+              <button type="button" class="filter-tab ${state.editorTab === 'manage' ? 'active' : ''}" data-ed-tab="manage">Manage Custom (${state.custom.extraSentences.length})</button>
+              <button type="button" class="filter-tab ${state.editorTab === 'backup' ? 'active' : ''}" data-ed-tab="backup">Backup &amp; Share</button>
+            </div>
+
+            ${state.editorTab === 'sentence' ? `
+              <div class="editor-card">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="ed-topic">Topic</label>
+                    <select id="ed-topic">
+                      ${topics.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === draft.topicId ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ed-act">Activity</label>
+                    <select id="ed-act">
+                      ${selTopic.activities.map((a, idx) => `<option value="${escapeHtml(a.id)}" ${a.id === draft.activityId ? 'selected' : ''}>${escapeHtml(a.title)} (${idx < 2 ? 'Guided' : 'Solo'})</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <span class="mode-badge ${isGuidedAct ? 'guided' : 'solo'}">
+                      ${isGuidedAct ? '💡 Clue Highlights are ON for this activity (first 2 activities).' : '🎯 Clue Highlights are OFF for Activity 3+ (Independent Mode).'}
+                    </span>
+                  </div>
+                  <div class="field full">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <label for="ed-text">Sentence (use <code>{{blank}}</code> for the blank)</label>
+                      <button type="button" class="btn btn-secondary btn-sm" id="ed-insert-blank">+ Insert {{blank}}</button>
+                    </div>
+                    <input type="text" id="ed-text" value="${escapeHtml(draft.text)}" placeholder="My cousin {{blank}} basketball every Tuesday.">
+                  </div>
+                  <div class="field">
+                    <label for="ed-prompt">Verb prompt (shown next to blank)</label>
+                    <input type="text" id="ed-prompt" value="${escapeHtml(draft.prompt)}" placeholder="e.g., play, not / go, be">
+                  </div>
+                  <div class="field">
+                    <label for="ed-type">Answer Type</label>
+                    <select id="ed-type">
+                      <option value="input" ${draft.type === 'input' ? 'selected' : ''}>Direct Typing</option>
+                      <option value="select" ${draft.type === 'select' ? 'selected' : ''}>Dropdown Choice</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ed-answers">Correct answer(s), comma-separated</label>
+                    <input type="text" id="ed-answers" value="${escapeHtml(draft.answersStr)}" placeholder="e.g., plays  or  doesn't play, does not play">
+                  </div>
+                  ${draft.type === 'select' ? `
+                    <div class="field">
+                      <label for="ed-distractors">Wrong dropdown distractors, comma-separated</label>
+                      <input type="text" id="ed-distractors" value="${escapeHtml(draft.distractorsStr)}" placeholder="e.g., play, playing, played">
+                    </div>
+                  ` : ''}
+                  <div class="field">
+                    <label for="ed-row">Rule Chart Row (for wrong-answer link)</label>
+                    <select id="ed-row">
+                      ${selTopic.rules.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === draft.rowId ? 'selected' : ''}>${escapeHtml(r.label)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="ed-exp">Wrong-answer explanation (optional)</label>
+                    <input type="text" id="ed-exp" value="${escapeHtml(draft.explanation)}" placeholder="Short 1-line tip shown after submitting a wrong answer.">
+                  </div>
+                </div>
+              </div>
+
+              <div class="editor-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                  <strong>Highlight Clues ${isGuidedAct ? '(Shown to students)' : '(Hidden on Solo Act 3+)'}</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ed-add-clue">+ Add Clue</button>
+                </div>
+                <div id="ed-clues-list">
+                  ${draft.clues.length === 0 ? `<p style="margin:0;font-size:13px;color:var(--muted);font-weight:600;">No clues added yet.</p>` : draft.clues.map((c, idx) => `
+                    <div class="clue-row" data-clue-idx="${idx}">
+                      <input type="text" data-c-field="text" value="${escapeHtml(c.text)}" placeholder="Exact text in sentence">
+                      <select data-c-field="type">
+                        <option value="subject" ${c.type === 'subject' ? 'selected' : ''}>Subject</option>
+                        <option value="signal" ${c.type === 'signal' ? 'selected' : ''}>Time / Signal</option>
+                        <option value="cue" ${c.type === 'cue' ? 'selected' : ''}>Trigger / Cue</option>
+                      </select>
+                      <input type="text" data-c-field="tip" value="${escapeHtml(c.tip)}" placeholder="Quick-hint tooltip text">
+                      <select data-c-field="rowId">
+                        ${selTopic.rules.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === c.rowId ? 'selected' : ''}>${escapeHtml(r.label)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-danger btn-sm" data-remove-clue="${idx}" aria-label="Remove clue">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="editor-card">
+                <strong style="display:block;margin-bottom:8px;">Live Student Preview</strong>
+                <div class="preview-box" id="ed-live-preview"></div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                ${state.editingSentenceId ? `<button type="button" class="btn btn-secondary btn-sm" id="ed-cancel-edit">Cancel Edit</button>` : ''}
+                <button type="button" class="btn btn-primary" id="ed-save-sentence">${state.editingSentenceId ? 'Save Changes' : 'Save Sentence'}</button>
+              </div>
+            ` : ''}
+
+            ${state.editorTab === 'manage' ? `
+              <div class="editor-card">
+                <strong style="display:block;margin-bottom:10px;">+ Create New Activity (Solo / Independent Mode)</strong>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="new-act-topic">Topic</label>
+                    <select id="new-act-topic">
+                      ${topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="new-act-title">Activity Title</label>
+                    <input type="text" id="new-act-title" placeholder="e.g., Extra Practice Set">
+                  </div>
+                </div>
+                <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span style="font-size:12.5px;font-weight:600;color:var(--muted);">Because this is beyond the first 2 activities, highlights automatically stay OFF.</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="create-act-btn">+ Create Activity</button>
+                </div>
+              </div>
+
+              <div class="editor-card">
+                <strong style="display:block;margin-bottom:10px;">Custom Sentences (${state.custom.extraSentences.length})</strong>
+                ${state.custom.extraSentences.length === 0 ? `<p style="margin:0;color:var(--muted);font-size:13.5px;font-weight:600;">No custom sentences yet. Use the "Add Sentence" tab to create one!</p>` : state.custom.extraSentences.map(s => {
+                  const t = getTopic(s.topicId);
+                  return `
+                    <div class="custom-list-item">
+                      <div>
+                        <div style="font-size:12px;font-weight:800;color:var(--primary);">${escapeHtml(t.title)} • ${escapeHtml(s.activityId)}</div>
+                        <div style="font-weight:700;margin-top:2px;">${escapeHtml(s.text)}</div>
+                        <div style="font-size:12.5px;color:var(--muted);font-weight:600;">Answer: ${escapeHtml((s.answers || [])[0] || '')}</div>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-edit-sent="${escapeHtml(s.id)}">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-del-sent="${escapeHtml(s.id)}">Delete</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            ${state.editorTab === 'backup' ? `
+              <div class="editor-card">
+                <strong style="display:block;margin-bottom:6px;">Export Custom Content</strong>
+                <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);font-weight:600;">Save a backup or share your custom sentences and activities with other teachers.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="export-json-btn">Download JSON</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="copy-json-btn">Copy JSON</button>
+                </div>
+              </div>
+              <div class="editor-card">
+                <strong style="display:block;margin-bottom:6px;">Import Custom Content (JSON)</strong>
+                <textarea id="import-json-text" rows="5" style="width:100%;font-family:var(--font-mono);font-size:12.5px;" placeholder='Paste exported GrammarSpot JSON here...'></textarea>
+                <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-danger btn-sm" id="clear-custom-btn">Clear Custom Content Only</button>
+                  <button type="button" class="btn btn-ok btn-sm" id="import-json-btn">Import JSON</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop || e.target.closest('#ed-close-btn')) {
+          backdrop.remove();
+          state.editorOpen = false;
+          return;
+        }
+        const tabBtn = e.target.closest('[data-ed-tab]');
+        if (tabBtn) {
+          state.editorTab = tabBtn.dataset.edTab;
+          renderTeacherEditor();
+        }
+      });
+
+      layer.appendChild(backdrop);
+
+      if (state.editorTab === 'sentence') {
+        const updatePreview = () => {
+          const prevEl = backdrop.querySelector('#ed-live-preview');
+          if (!prevEl) return;
+          const parts = String(draft.text || 'Your sentence will appear here with {{blank}}.').split('{{blank}}');
+          const blankHtml = `<span class="blank-input" style="display:inline-block;padding:0 10px;color:var(--muted);">${draft.type === 'select' ? 'Choose... ▾' : 'type verb...'}</span>`;
+          const pTag = draft.prompt ? `<span class="verb-prompt">(${escapeHtml(draft.prompt)})</span>` : '';
+          prevEl.innerHTML = parts.length >= 2
+            ? `${renderHighlightedText(parts[0], draft.clues, isGuidedAct, draft.topicId)}${blankHtml}${pTag}${renderHighlightedText(parts.slice(1).join('{{blank}}'), draft.clues, isGuidedAct, draft.topicId)}`
+            : `${renderHighlightedText(draft.text || '', draft.clues, isGuidedAct, draft.topicId)} ${blankHtml}${pTag}`;
+        };
+        updatePreview();
+
+        backdrop.querySelector('#ed-topic').addEventListener('change', (e) => {
+          draft.topicId = e.target.value;
+          const nt = getTopic(draft.topicId);
+          draft.activityId = nt.activities[0].id;
+          draft.rowId = nt.rules[0].id;
+          draft.clues.forEach(c => { c.rowId = nt.rules[0].id; });
+          renderTeacherEditor();
+        });
+        backdrop.querySelector('#ed-act').addEventListener('change', (e) => {
+          draft.activityId = e.target.value;
+          renderTeacherEditor();
+        });
+        backdrop.querySelector('#ed-text').addEventListener('input', (e) => { draft.text = e.target.value; updatePreview(); });
+        backdrop.querySelector('#ed-prompt').addEventListener('input', (e) => { draft.prompt = e.target.value; updatePreview(); });
+        backdrop.querySelector('#ed-type').addEventListener('change', (e) => { draft.type = e.target.value; renderTeacherEditor(); });
+        backdrop.querySelector('#ed-answers').addEventListener('input', (e) => { draft.answersStr = e.target.value; });
+        const distEl = backdrop.querySelector('#ed-distractors');
+        if (distEl) distEl.addEventListener('input', (e) => { draft.distractorsStr = e.target.value; });
+        backdrop.querySelector('#ed-row').addEventListener('change', (e) => { draft.rowId = e.target.value; });
+        backdrop.querySelector('#ed-exp').addEventListener('input', (e) => { draft.explanation = e.target.value; });
+
+        backdrop.querySelector('#ed-insert-blank').addEventListener('click', () => {
+          const inp = backdrop.querySelector('#ed-text');
+          const pos = (typeof inp.selectionStart === 'number') ? inp.selectionStart : inp.value.length;
+          inp.value = inp.value.slice(0, pos) + '{{blank}}' + inp.value.slice(pos);
+          draft.text = inp.value;
+          inp.focus();
+          updatePreview();
+        });
+
+        backdrop.querySelector('#ed-add-clue').addEventListener('click', () => {
+          draft.clues.push({ text: '', type: 'subject', tip: '', rowId: selTopic.rules[0].id });
+          renderTeacherEditor();
+        });
+
+        backdrop.querySelectorAll('[data-clue-idx]').forEach(row => {
+          const idx = Number(row.dataset.clueIdx);
+          row.querySelectorAll('[data-c-field]').forEach(f => {
+            f.addEventListener('input', () => {
+              draft.clues[idx][f.dataset.cField] = f.value;
+              updatePreview();
+            });
+            f.addEventListener('change', () => {
+              draft.clues[idx][f.dataset.cField] = f.value;
+              updatePreview();
+            });
+          });
+        });
+
+        backdrop.querySelectorAll('[data-remove-clue]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draft.clues.splice(Number(btn.dataset.removeClue), 1);
+            renderTeacherEditor();
+          });
+        });
+
+        const cancelEdit = backdrop.querySelector('#ed-cancel-edit');
+        if (cancelEdit) cancelEdit.addEventListener('click', () => { initEditorDraft(null); renderTeacherEditor(); });
+
+        backdrop.querySelector('#ed-save-sentence').addEventListener('click', () => {
+          if (!draft.text.includes('{{blank}}')) {
+            showToast('Please include {{blank}} in the sentence.', 'bad');
+            return;
+          }
+          const answers = draft.answersStr.split(',').map(s => s.trim()).filter(Boolean);
+          if (answers.length === 0) {
+            showToast('Please enter at least one correct answer.', 'bad');
+            return;
+          }
+          let options = [];
+          if (draft.type === 'select') {
+            const distractors = draft.distractorsStr.split(',').map(s => s.trim()).filter(Boolean);
+            options = [answers[0]].concat(distractors.filter(d => d !== answers[0]));
+            if (options.length < 2) {
+              showToast('Please add at least 1 dropdown distractor.', 'bad');
+              return;
+            }
+          }
+          const record = {
+            id: state.editingSentenceId || `custom-${Date.now()}`,
+            topicId: draft.topicId,
+            activityId: draft.activityId,
+            text: draft.text.trim(),
+            prompt: draft.prompt.trim(),
+            type: draft.type,
+            answers,
+            options,
+            rowId: draft.rowId,
+            explanation: draft.explanation.trim(),
+            clues: draft.clues.filter(c => c.text.trim())
+          };
+          if (state.editingSentenceId) {
+            const i = state.custom.extraSentences.findIndex(s => s.id === state.editingSentenceId);
+            if (i >= 0) state.custom.extraSentences[i] = record;
+          } else {
+            state.custom.extraSentences.push(record);
+          }
+          saveCustomData();
+          updateHeaderStats();
+          initEditorDraft(null);
+          showToast('Sentence saved!', 'ok');
+          if (state.view === 'activity') renderActivity();
+          else renderHome();
+          renderTeacherEditor();
+        });
+      }
+
+      if (state.editorTab === 'manage') {
+        backdrop.querySelector('#create-act-btn').addEventListener('click', () => {
+          const topicId = backdrop.querySelector('#new-act-topic').value;
+          const title = backdrop.querySelector('#new-act-title').value.trim();
+          if (!title) { showToast('Enter an activity title first.', 'bad'); return; }
+          state.custom.extraActivities.push({ id: `act-${Date.now()}`, topicId, title });
+          saveCustomData();
+          updateHeaderStats();
+          showToast(`Created "${title}"!`, 'ok');
+          if (state.view === 'home') renderHome();
+          renderTeacherEditor();
+        });
+
+        backdrop.querySelectorAll('[data-edit-sent]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = state.custom.extraSentences.find(x => x.id === btn.dataset.editSent);
+            if (s) openTeacherEditor('sentence', s);
+          });
+        });
+
+        backdrop.querySelectorAll('[data-del-sent]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delSent;
+            state.custom.extraSentences = state.custom.extraSentences.filter(x => x.id !== id);
+            saveCustomData();
+            updateHeaderStats();
+            showToast('Custom sentence deleted.', 'ok');
+            if (state.view === 'activity') renderActivity();
+            else renderHome();
+            renderTeacherEditor();
+          });
+        });
+      }
+
+      if (state.editorTab === 'backup') {
+        backdrop.querySelector('#export-json-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.custom, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'grammarspot-custom.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSON file downloaded!', 'ok');
+        });
+        backdrop.querySelector('#copy-json-btn').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = JSON.stringify(state.custom, null, 2);
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('JSON copied to clipboard!', 'ok');
+        });
+        backdrop.querySelector('#import-json-btn').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(backdrop.querySelector('#import-json-text').value);
+            if (!Array.isArray(parsed.extraSentences) || !Array.isArray(parsed.extraActivities)) {
+              throw new Error('Invalid format');
+            }
+            state.custom = parsed;
+            saveCustomData();
+            updateHeaderStats();
+            showToast('Custom content imported!', 'ok');
+            if (state.view === 'activity') renderActivity();
+            else renderHome();
+            renderTeacherEditor();
+          } catch (err) {
+            showToast('Invalid JSON format. Please check and try again.', 'bad');
+          }
+        });
+        backdrop.querySelector('#clear-custom-btn').addEventListener('click', () => {
+          openConfirm('Clear Custom Content?', 'This deletes all teacher-added sentences and activities. Student progress stays safe.', 'Clear Custom', () => {
+            state.custom = { extraActivities: [], extraSentences: [] };
+            saveCustomData();
+            updateHeaderStats();
+            showToast('Custom content cleared.', 'ok');
+            if (state.view === 'activity') renderActivity();
+            else renderHome();
+            openTeacherEditor('backup');
+          });
+        });
+      }
+    }
+
+    /* =====================================================================
+       BOOT & GLOBAL HEADER EVENTS
+       ===================================================================== */
+    function bindHeaderEvents() {
+      const logoBtn = document.getElementById('logo-home-btn');
+      if (logoBtn) logoBtn.addEventListener('click', goHome);
+
+      const editorBtn = document.getElementById('open-editor-btn');
+      if (editorBtn) editorBtn.addEventListener('click', () => openTeacherEditor('sentence'));
+
+      const resetBtn = document.getElementById('reset-progress-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          openConfirm('Reset Student Progress?', 'This clears all saved stars and completed activity checkmarks on this browser.', 'Reset Progress', () => {
+            state.progress = {};
+            saveProgress();
+            updateHeaderStats();
+            showToast('Progress reset.', 'ok');
+            if (state.view === 'activity') renderActivity();
+            else renderHome();
+          });
+        });
+      }
+    }
+
+    function initFromHash() {
+      try {
+        bindHeaderEvents();
+        updateHeaderStats();
+        const match = window.location.hash.match(/^#topic=([^&]+)/);
+        if (match) {
+          const tid = decodeURIComponent(match[1]);
+          const t = getAllTopics().find(x => x.id === tid);
+          if (t) {
+            startActivity(t.id, t.activities[0].id);
+            return;
+          }
+        }
+        renderHome();
+      } catch (err) {
+        const root = document.getElementById('app-root');
+        if (root) {
+          root.innerHTML = `<div class="ios-notice-card"><h2>Oops! Could not load GrammarSpot</h2><p>${escapeHtml(err && err.message ? err.message : 'Unexpected browser error.')}</p></div>`;
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFromHash);
+    } else {
+      initFromHash();
+    }
+  })();
+  </script>
+</body>
+</html>
